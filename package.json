@@ -1,0 +1,19 @@
+{
+  "name": "creditdiff",
+  "version": "0.1.0",
+  "description": "Offline scraping API credit auditor and workload replay",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://creditdiff.com",
+  "repository": "github:WellDunDun/creditdiff",
+  "engines": { "node": ">=22.12" },
+  "bin": { "creditdiff": "./bin/creditdiff.mjs" },
+  "files": [
+    "bin/creditdiff.mjs",
+    "src/lib/compare.mjs",
+    "src/lib/audit.mjs",
+    "src/data/pricing.json",
+    "fixtures/sample-benchmark-workload.jsonl"
+  ],
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}

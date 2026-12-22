@@ -1,0 +1,71 @@
+{
+  "verified": "2026-12-22",
+  "currency": "USD",
+  "columns": ["plan","creditsPerMonth","monthly","annualMonthlyEquivalent","concurrency","creditsPerPack"],
+  "vendors": [
+    {
+      "name":"Firecrawl","packPrice":5,"effective":"2026-12-21",
+      "sources":["https://www.firecrawl.dev/pricing","https://docs.firecrawl.dev/features/enhanced-mode","https://docs.firecrawl.dev/introduction","https://www.firecrawl.dev/blog/best-browser-agents"],
+      "rates":{"static":1,"js":1,"antibot":1,"stealth":1},
+      "notes":"JS and Markdown included. Enhanced proxy escalation has no extra retry charge. Failed 401/403/429 requests aren’t charged. JSON/Extract adds 4 credits/page and Interact costs 2–7 credits/min, both excluded. Model stops at 1M credits even with $5 packs.",
+      "plans":[["Hobby",15000,19,16,5,3000],["Standard",100000,99,83,25,3500],["Growth",500000,399,333,50,4000],["Scale",1000000,749,599,100,5000]]
+    },
+    {
+      "name":"ScrapingBee",
+      "sources":["https://www.scrapingbee.com/pricing/","https://www.scrapingbee.com/documentation/","https://www.scrapingbee.com/faq/"],
+      "rates":{"static":1,"js":5,"antibot":25,"stealth":75},
+      "notes":"JS uses render_js. Anti-bot and stealth add premium_proxy and stealth_proxy respectively to JS. Published monthly rates apply in both views.",
+      "plans":[["Hobby",100000,19,null,25],["Freelance",250000,49,null,50],["Startup",1000000,99,null,100],["Business",3000000,249,null,200],["Business +",8000000,599,null,400],["Enterprise 14",14000000,999,null,500],["Enterprise 24",24000000,1599,null,600]]
+    },
+    {
+      "name":"ScraperAPI",
+      "sources":["https://scraperapi.com/pricing.md","https://docs.scraperapi.com/getting-started/quick-start/credits-and-requests-costs.md"],
+      "rates":{"static":1,"js":10,"antibot":25,"stealth":75},
+      "notes":"JS uses render=true. Anti-bot and stealth add premium=true and ultra_premium=true respectively to JS.",
+      "plans":[["Hobby",100000,49,44.10,20],["Startup",1000000,149,134.10,50],["Business",3000000,299,269.10,100],["Scaling",5000000,475,427.50,200],["Professional",10500000,975,877.50,300],["Advanced",21500000,1975,1777.50,500]]
+    },
+    {
+      "name":"ZenRows",
+      "sources":["https://www.zenrows.com/pricing","https://docs.zenrows.com/first-steps/faq"],
+      "dateModified":"2026-10-13",
+      "rates":{"static":1,"js":5,"antibot":25,"stealth":25},
+      "notes":"JS uses js_render=true. Anti-bot and stealth both use JS plus premium_proxy=true, the top standard API tier at 25 credits. Custom residential bandwidth and browser billing are separate and excluded. We model the published JSON-LD OfferCatalog entry and top rungs per tier. Intermediate rungs exist in-app.",
+      "plans":[
+        ["Build (45k)",45000,19,16,20],
+        ["Build (120k)",120000,39,33,20],
+        ["Launch (250k)",250000,69,58,50],
+        ["Launch (700k)",700000,129,108,50],
+        ["Growth (1.2M)",1200000,199,166,100],
+        ["Growth (3M)",3000000,399,333,100],
+        ["Scale (5M)",5000000,549,458,200],
+        ["Scale (45M)",45000000,2999,2499,400]
+      ]
+    },
+    {
+      "name":"Context.dev",
+      "sources":["https://www.context.dev/pricing","https://www.context.dev/blog/context-dev-credits-cost-per-1000-pages"],
+      "rates":{"static":1,"js":1,"antibot":1,"stealth":1},
+      "notes":"One credit per scrape includes JS rendering, anti-bot bypass and proxies. Browser actions cost 2 credits, structured JSON adds 4 credits and PDF OCR adds 1 credit per recovered page. Estimates exclude these extras and the 1,000 free scrapes/month. Monthly prices apply in both views because we use monthly list prices. PAYG is prorated at $2 per 1,000 credits. Subscriptions add $2 per started 1,000 extra credits.",
+      "paygPerThousand":2,"packPrice":2,
+      "plans":[["PAYG",0,0,null,20],["Starter",20000,30,null,60,1000],["Pro",100000,90,null,100,1000],["Growth",500000,350,null,250,1000],["Scale",1000000,650,null,400,1000]]
+    }
+  ],
+  "apify":{
+    "name":"Apify",
+    "sources":["https://apify.com/pricing"],
+    "baseCuPer1k":{"static":0.05,"js":0.5,"antibot":0.5,"stealth":0.75},
+    "residentialModes":["antibot","stealth"],
+    "notes":"Compute units (CU) per 1,000 attempts are editable assumptions, not benchmarks. Static HTTP/Cheerio and JS headless browsing use included datacenter proxies. Anti-bot and stealth add residential traffic at 1,024 MB/GB. Paid plans include prepaid usage, then pay as you go up to the spend limit. Annual rates apply to the subscription only. Free ($0 with $5 usage, five concurrent runs and no pay as you go) is excluded from production estimates.",
+    "plans":[
+      {"plan":"Starter","monthly":19,"annualPrice":17,"includedUsage":19,"maxSpendLimit":100,"concurrency":32,"cuRate":0.20,"resProxyPerGb":8},
+      {"plan":"Scale","monthly":199,"annualPrice":179,"includedUsage":199,"maxSpendLimit":1000,"concurrency":128,"cuRate":0.16,"resProxyPerGb":7.50},
+      {"plan":"Business","monthly":999,"annualPrice":899,"includedUsage":999,"maxSpendLimit":5000,"concurrency":256,"cuRate":0.13,"resProxyPerGb":7}
+    ]
+  },
+  "unlocker":{
+    "name":"Bright Data Web Unlocker",
+    "sources":["https://brightdata.com/pricing/web-unlocker"],
+    "paygPerThousand":1.50,"scaleMonthly":499,"included":383000,"extraPerThousand":1.30,
+    "notes":"Pay for successes only. Unlimited concurrency, rotation, JS and CAPTCHA solving included. Paid rates exclude the 5,000/month free tier. PAYG has no minimum."
+  }
+}
