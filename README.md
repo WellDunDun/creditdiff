@@ -13,14 +13,7 @@ npx creditdiff diff --sample --monthly-scale 300 --from 2026-10 --to 2026-12
 
 ## Local MCP server for coding agents
 
-From this checkout, start the server with `node bin/creditdiff.mjs mcp`. To register the checkout now, run one of these commands from the repository root.
-
-```sh
-claude mcp add creditdiff -- node "$PWD/bin/creditdiff.mjs" mcp
-codex mcp add creditdiff -- node "$PWD/bin/creditdiff.mjs" mcp
-```
-
-The following `npx creditdiff mcp` examples require an npm release that includes MCP. Until then, use the checkout commands above. For JSON or TOML configurations, use `node` as the command and `["/absolute/path/to/creditdiff/bin/creditdiff.mjs", "mcp"]` as the arguments for a local checkout.
+`creditdiff@0.1.0` includes a zero-dependency local MCP server over stdio. Register it directly with `npx`:
 
 **Claude Code**
 
@@ -45,6 +38,8 @@ claude mcp add creditdiff -- npx -y creditdiff mcp
 command = "npx"
 args = ["-y", "creditdiff", "mcp"]
 ```
+
+To run offline from a local checkout instead of `npx`, use `node "$PWD/bin/creditdiff.mjs" mcp` (or `"command": "node", "args": ["/absolute/path/to/creditdiff/bin/creditdiff.mjs", "mcp"]`).
 
 ### Agent usage
 
