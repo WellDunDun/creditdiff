@@ -1,13 +1,15 @@
 {
   "verified": "2026-12-22",
   "currency": "USD",
+  "scope": "paid-recurring-plans-only",
+  "scopeNotes": "Models published paid recurring plans (plus PAYG with no monthly minimum). Excludes free tiers and conditional free+pack combinations (e.g., Firecrawl Free 1,000/mo + $5/2,500 packs at concurrency 2, Context.dev 1,000/mo free, Bright Data 5,000/mo free, Apify $5 free). Top-plan credit ceilings with documented top-up packs are labeled as model cutoffs, not hard provider caps.",
   "columns": ["plan","creditsPerMonth","monthly","annualMonthlyEquivalent","concurrency","creditsPerPack"],
   "vendors": [
     {
       "name":"Firecrawl","packPrice":5,"effective":"2026-12-21",
-      "sources":["https://www.firecrawl.dev/pricing","https://docs.firecrawl.dev/features/enhanced-mode","https://docs.firecrawl.dev/introduction","https://www.firecrawl.dev/blog/best-browser-agents"],
+      "sources":["https://www.firecrawl.dev/pricing","https://docs.firecrawl.dev/billing","https://docs.firecrawl.dev/features/enhanced-mode","https://docs.firecrawl.dev/introduction","https://www.firecrawl.dev/blog/best-browser-agents"],
       "rates":{"static":1,"js":1,"antibot":1,"stealth":1},
-      "notes":"JS and Markdown included. Enhanced proxy escalation has no extra retry charge. Failed 401/403/429 requests aren’t charged. JSON/Extract adds 4 credits/page and Interact costs 2–7 credits/min, both excluded. Model stops at 1M credits even with $5 packs.",
+      "notes":"Paid recurring tiers only (excludes Free 1,000 credits/mo + $5/2,500 packs at concurrency 2). JS and Markdown included. Enhanced proxy escalation has no extra retry charge. Failed 401/403/429 requests aren’t charged. JSON/Extract adds 4 credits/page (modeled in audit; excluded in base calculator) and Interact costs 2–7 credits/min. Model cutoff at 1M Scale included credits (documented $5/5,000 top-ups or custom plans not auto-modeled).",
       "plans":[["Hobby",15000,19,16,5,3000],["Standard",100000,99,83,25,3500],["Growth",500000,399,333,50,4000],["Scale",1000000,749,599,100,5000]]
     },
     {

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "1.0.0",
+  "purpose": "Offline launch-integrity regression fixtures verifying capability comparability (partial fetch-only exclusion from winner/savings) and zero-success savings suppression with exact web/CLI parity.",
+  "privacyNote": "100% synthetic example.com/example.org URLs only. Zero private inputs, zero network or API calls.",
+  "cases": [
+    {
+      "id": "json_extract_status_200_scale_1000",
+      "description": "Ava repro #1: static 200 with jsonExtract=true scaled 1,000x. Bright Data Web Unlocker ($1.50 fetch-only; JSON response is an HTTP envelope, not field extraction) must remain visible as partial and be excluded from winner and savings.",
+      "input": "{\"url\":\"https://example.com/item\",\"mode\":\"static\",\"status\":200,\"jsonExtract\":true}",
+      "options": { "monthlyScale": 1000, "concurrency": 5 },
+      "expected": {
+        "requests": 1000,
+        "successes": 1000,
+        "requiredCapabilities": ["jsonExtract"],
+        "winner": "Context.dev",
+        "savings": 9,
+        "savingsSuppressedReason": null,
+        "comparableProviders": ["Context.dev", "Firecrawl"],
+        "partialProviders": [
+          "Bright Data Web Unlocker",
+          "ScrapingBee",
+          "ZenRows",
+          "Apify",
+          "ScraperAPI",
+          "Self-managed Playwright"
+        ],
+        "rowChecks": {
+          "Context.dev": { "monthly": 10, "credits": 5000, "comparable": true, "partial": false },
+          "Firecrawl": { "monthly": 19, "credits": 5000, "comparable": true, "partial": false },
+          "Bright Data Web Unlocker": { "monthly": 1.5, "comparable": false, "partial": true }
+        }
+      }
+    },
+    {
+      "id": "json_extract_status_500_scale_1000",
+      "description": "Ava repro #2: static 500 with jsonExtract=true scaled 1,000x (0 successes). Winner, headline savings, and per-1k-success rates must be suppressed while keeping raw failure charges visible.",
+      "input": "{\"url\":\"https://example.com/item\",\"mode\":\"static\",\"status\":500,\"jsonExtract\":true}",
+      "options": { "monthlyScale": 1000, "concurrency": 5 },
+      "expected": {
+        "requests": 1000,
+        "successes": 0,
+        "requiredCapabilities": ["jsonExtract"],
+        "winner": null,
+        "savings": null,
+        "savingsSuppressed": true,
+        "allPerThousandNull": true,
+        "rowChecks": {
+          "Context.dev": { "monthly": 0, "credits": 0, "comparable": true, "partial": false },
+          "Firecrawl": { "monthly": 19, "credits": 5000, "comparable": true, "partial": false },
+          "Bright Data Web Unlocker": { "monthly": 0, "comparable": false, "partial": true }
+        }
+      }
+    },
+    {
+      "id": "html_static_status_500_scale_1000",
+      "description": "Zero-success suppression also applies on plain HTML workloads without jsonExtract.",
+      "input": "{\"url\":\"https://example.com/page\",\"mode\":\"static\",\"status\":500}",
+      "options": { "monthlyScale": 1000, "concurrency": 5 },
+      "expected": {
+        "requests": 1000,
+        "successes": 0,
+        "requiredCapabilities": [],
+        "winner": null,
+        "savings": null,
+        "savingsSuppressed": true,
+        "allPerThousandNull": true
+      }
+    },
+    {
+      "id": "mixed_200_500_json_extract_scale_500",
+      "description": "50% success / 50% HTTP 500 JSON extraction workload: comparable deliverables compare Context.dev ($5 for 2,500 credits) vs Firecrawl ($19 for 5,000 credits, billing 500s) for $14 savings, while Bright Data ($0.75 fetch-only) remains explicitly partial.",
+      "input": "{\"url\":\"https://example.com/ok\",\"mode\":\"static\",\"status\":200,\"jsonExtract\":true}\n{\"url\":\"https://example.com/err\",\"mode\":\"static\",\"status\":500,\"jsonExtract\":true}",
+      "options": { "monthlyScale": 500, "concurrency": 5 },
+      "expected": {
+        "requests": 1000,
+        "successes": 500,
+        "requiredCapabilities": ["jsonExtract"],
+        "winner": "Context.dev",
+        "savings": 14,
+        "savingsSuppressedReason": null,
+        "rowChecks": {
+          "Context.dev": { "monthly": 5, "credits": 2500, "comparable": true, "partial": false },
+          "Firecrawl": { "monthly": 19, "credits": 5000, "comparable": true, "partial": false },
+          "Bright Data Web Unlocker": { "monthly": 0.75, "comparable": false, "partial": true }
+        }
+      }
+    },
+    {
+      "id": "pdf_with_ocr_scale_100",
+      "description": "Multi-page PDF with OCR pages: Firecrawl and Context.dev are comparable; fetch-only providers stay visible as partial.",
+      "input": "{\"url\":\"https://example.org/spec.pdf\",\"pdfPages\":10,\"ocrPages\":2,\"status\":200}",
+      "options": { "monthlyScale": 100, "concurrency": 5 },
+      "expected": {
+        "requests": 100,
+        "successes": 100,
+        "requiredCapabilities": ["pdfParse", "ocr"],
+        "winner": "Context.dev",
+        "savings": 18.4,
+        "savingsSuppressedReason": null,
+        "rowChecks": {
+          "Context.dev": { "monthly": 0.6, "credits": 300, "comparable": true, "partial": false },
+          "Firecrawl": { "monthly": 19, "credits": 1000, "comparable": true, "partial": false },
+          "Bright Data Web Unlocker": { "monthly": 0.15, "comparable": false, "partial": true }
+        }
+      }
+    },
+    {
+      "id": "standard_antibot_html_no_extras",
+      "description": "Control case: plain HTML/anti-bot scraping with no PDF, OCR, or JSON extraction keeps all 8 providers comparable.",
+      "input": "{\"url\":\"https://shop.example.org/item\",\"mode\":\"antibot\",\"status\":200}",
+      "options": { "monthlyScale": 50000, "concurrency": 20 },
+      "expected": {
+        "requests": 50000,
+        "successes": 50000,
+        "requiredCapabilities": [],
+        "winner": "Bright Data Web Unlocker",
+        "savings": 24,
+        "savingsSuppressedReason": null,
+        "comparableProvidersCount": 8,
+        "partialProvidersCount": 0
+      }
+    }
+  ]
+}

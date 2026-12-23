@@ -11,9 +11,55 @@ npx creditdiff diff usage.jsonl --from 2026-10 --to 2026-12
 npx creditdiff diff --sample --monthly-scale 300 --from 2026-10 --to 2026-12
 ```
 
+## Local MCP server for coding agents
+
+From this checkout, start the server with `node bin/creditdiff.mjs mcp`. To register the checkout now, run one of these commands from the repository root.
+
+```sh
+claude mcp add creditdiff -- node "$PWD/bin/creditdiff.mjs" mcp
+codex mcp add creditdiff -- node "$PWD/bin/creditdiff.mjs" mcp
+```
+
+The following `npx creditdiff mcp` examples require an npm release that includes MCP. Until then, use the checkout commands above. For JSON or TOML configurations, use `node` as the command and `["/absolute/path/to/creditdiff/bin/creditdiff.mjs", "mcp"]` as the arguments for a local checkout.
+
+**Claude Code**
+
+```sh
+claude mcp add creditdiff -- npx -y creditdiff mcp
+```
+
+**Cursor** and other clients that read `mcpServers` JSON (in Cursor, use `.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "creditdiff": { "command": "npx", "args": ["-y", "creditdiff", "mcp"] }
+  }
+}
+```
+
+**Codex** uses TOML in `~/.codex/config.toml` for its native configuration.
+
+```toml
+[mcp_servers.creditdiff]
+command = "npx"
+args = ["-y", "creditdiff", "mcp"]
+```
+
+### Agent usage
+
+Ask the agent to compare 100,000 protected pages a month, then check the assumptions behind the cheapest comparable provider. The server reads JSON-RPC messages over stdio and uses the bundled pricing snapshot. It needs no API key, reads no workload files, makes no network calls and returns links for humans to open. Your agent host may process prompts remotely. Remove secrets before sharing any input.
+
+- `creditdiff_compare_costs` accepts `{"pages":100000,"mode":"antibot"}` and returns eight monthly estimates.
+- `creditdiff_audit_workload` accepts `{"workload":"https://example.org/report.pdf 6","runsPerMonth":1000}`. Only aggregates leave the server. Check `comparability` before quoting a winner. Rows marked `partial` omit required PDF, OCR or JSON work and cannot win. Zero successes suppress the winner, savings and cost per thousand successes. Check `savingsSuppressedReason` and never treat a null estimate as zero.
+- `creditdiff_pdf_cost` accepts `{"pdfCount":50,"avgPagesPerPdf":6,"ocrPages":2,"jsonExtract":true}` and breaks down credits per PDF and month.
+- `creditdiff_list_pricing_changes` accepts `{}` and returns dated Firecrawl rules and sources.
+
+Use the returned `guideUrl` for the relevant CreditDiff page. Self-managed Playwright links to the calculator. CLI JSON reports include a top-level `guides` map. Prices use paid plans and pay-as-you-go rates. The model stops at the highest included credit allowance even where additional packs are available.
+
 ## Inputs
 
-One HTTP(S) URL per line, optionally followed by a space and a PDF page count. A sitemap must contain a urlset with url/loc entries. Indexes are never followed. For precise results use one JSON object per attempt, including retries. Remove credentials and private query strings. Reports include URLs.
+One HTTP(S) URL per line, optionally followed by a space and a PDF page count. A sitemap must contain a urlset with url/loc entries. Indexes are never followed. For precise results use one JSON object per attempt, including retries. Remove credentials and private query strings. CLI reports include URLs with query strings and fragments removed after classification.
 
 ```jsonl
 {"url":"https://example.org/report.pdf","pdfPages":16,"ocrPages":2,"actualCredits":16}

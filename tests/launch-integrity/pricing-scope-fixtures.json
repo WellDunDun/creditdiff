@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0",
+  "purpose": "Separate documented pricing-scope boundary fixtures (kept distinct from launch-integrity deliverable comparability fixes).",
+  "sources": [
+    "https://docs.firecrawl.dev/billing",
+    "https://www.firecrawl.dev/pricing",
+    "https://www.context.dev/pricing"
+  ],
+  "verifiedDate": "2026-12-23",
+  "policy": {
+    "primaryEngineScope": "paid-recurring-plans-only",
+    "rationale": "CreditDiff compares recurring paid tiers (and PAYG without monthly minimum) across all vendors consistently, excluding one-time/promotional free tiers and conditional single-team free-plan pack combinations unless explicitly opted into a separate eligibility-checked mode."
+  },
+  "fixtures": [
+    {
+      "id": "firecrawl_free_plus_packs_excluded_from_paid_only_scope",
+      "description": "Documented separate reference: eligible single-team Firecrawl Free (1,000 credits/month, concurrency 2, low rate limits) + 2x 2,500-credit packs at $5 yields 6,000 static credits for $10 ONLY at concurrency <= 2 (subject to card, low rate limits, and single-team eligibility), NOT at concurrency 5 where Hobby ($19) is required. Paid-only engine must consistently price 6,000 static credits on Hobby ($19) at both concurrency 2 and 5 rather than conflating Free+packs.",
+      "documentedFreePlusPacksReference": {
+        "credits": 6000,
+        "freeIncludedPerMonth": 1000,
+        "packCredits": 2500,
+        "packPriceUsd": 5,
+        "packsRequired": 2,
+        "totalUsdAtConcurrency2": 10,
+        "maxConcurrency": 2,
+        "eligibleAtConcurrency5": false,
+        "eligibilityCaveats": "Single-team Free plan, low rate limits, card required for credit packs, concurrency capped at 2."
+      },
+      "engineChecks": [
+        {
+          "compareInput": { "pages": 6000, "mode": "static", "billing": "monthly", "concurrency": 2, "retryFactor": 1 },
+          "expectedFirecrawl": { "plan": "Hobby", "monthly": 19, "packs": 0, "credits": 6000 }
+        },
+        {
+          "compareInput": { "pages": 6000, "mode": "static", "billing": "monthly", "concurrency": 5, "retryFactor": 1 },
+          "expectedFirecrawl": { "plan": "Hobby", "monthly": 19, "packs": 0, "credits": 6000 }
+        }
+      ]
+    },
+    {
+      "id": "firecrawl_scale_1m_model_cutoff_vs_concurrency_enterprise_cap",
+      "description": "Firecrawl Scale includes 1,000,000 credits with documented $5 / 5,000-credit top-ups (and Context.dev Scale includes 1,000,000 credits with $2 / 1,000 extra credits). Above 1,000,000 credits at concurrency <= 100, the engine must report a 'Model cutoff' rather than claiming a hard 'Enterprise quote required' provider cap. Exceeding Scale's 100 concurrency limit still accurately requires an Enterprise quote.",
+      "engineChecks": [
+        {
+          "compareInput": { "pages": 1000001, "mode": "static", "billing": "monthly", "concurrency": 20, "retryFactor": 1 },
+          "expectedFirecrawl": {
+            "monthly": null,
+            "reasonStartsWith": "Model cutoff — above 1,000,000 included credits",
+            "reasonMustNotContain": "Enterprise quote required"
+          },
+          "expectedContextDev": {
+            "monthly": null,
+            "reasonStartsWith": "Model cutoff — above 1,000,000 included credits",
+            "reasonMustNotContain": "Enterprise quote required"
+          }
+        },
+        {
+          "compareInput": { "pages": 50000, "mode": "static", "billing": "monthly", "concurrency": 101, "retryFactor": 1 },
+          "expectedFirecrawl": {
+            "monthly": null,
+            "reasonStartsWith": "Enterprise quote required — concurrency exceeds 100"
+          }
+        }
+      ]
+    }
+  ]
+}

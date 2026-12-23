@@ -8,6 +8,16 @@ export const history = [
 ]
 export const sources = Object.fromEntries([...PRICING.vendors, PRICING.apify, PRICING.unlocker].map(v => [v.name, v.sources]))
 
+const NATIVE_CAPABILITIES = {
+  Firecrawl: { pdfParse: true, ocr: true, jsonExtract: true },
+  'Context.dev': { pdfParse: true, ocr: true, jsonExtract: true },
+}
+const CAPABILITY_LABELS = {
+  pdfParse: 'PDF parsing',
+  ocr: 'OCR',
+  jsonExtract: 'custom JSON field extraction',
+}
+
 function integer(n, min = 1, max = Number.MAX_SAFE_INTEGER) {
   return Number.isSafeInteger(n) && n >= min && n <= max
 }
@@ -121,15 +131,53 @@ export function audit(records, { monthlyScale = 1, concurrency = 5, apifyCuScale
   if (!Number.isSafeInteger(requests) || !Number.isFinite(cu)) throw Error('Workload too large')
   const gb = sum(r => PRICING.apify.residentialModes.includes(r.mode) ? 1 : 0) * monthlyScale * state.mbPerPage / 1024
   const totals = {credits, cu, gb}
-  const { rows } = priceTotals(state, requests, successes, totals)
+  const { rows: rawRows } = priceTotals(state, requests, successes, totals)
+  const requiredCapabilities = [
+    ...(details.some(r => r.pdfPages > 0) ? ['pdfParse'] : []),
+    ...(details.some(r => r.ocrPages > 0) ? ['ocr'] : []),
+    ...(details.some(r => r.jsonExtract) ? ['jsonExtract'] : []),
+  ]
+  const rows = rawRows.map(row => {
+    const caps = NATIVE_CAPABILITIES[row.name] ?? {}
+    const missingCapabilities = requiredCapabilities.filter(cap => !caps[cap])
+    const partial = missingCapabilities.length > 0
+    const base = successes > 0 ? row : { ...row, perThousand: null }
+    if (!partial) return base
+    return {
+      ...base,
+      partial: true,
+      missingCapabilities,
+      coverageNote: 'Fetch-only — excludes ' + missingCapabilities.map(c => CAPABILITY_LABELS[c]).join(', '),
+    }
+  }).sort((a, b) => Number(Boolean(a.partial)) - Number(Boolean(b.partial)) || (a.monthly ?? Infinity) - (b.monthly ?? Infinity))
   const observed = sum(r => r.actualCredits ?? 0)
   const observedCount = sum(r => Number(r.actualCredits !== undefined))
   const billed = sum(r => r.billed)
   if (!integer(billed * monthlyScale,0)) throw Error('Workload too large')
-  const current = rows.find(r => r.name === 'Firecrawl').monthly
-  const savings = current == null ? null : current - rows[0].monthly
+  const comparablePriced = rows.filter(r => !r.partial && r.monthly != null)
+  const firecrawlRow = rows.find(r => r.name === 'Firecrawl')
+  const current = firecrawlRow && !firecrawlRow.partial ? firecrawlRow.monthly : null
+  let winner = null
+  let savings = null
+  let savingsSuppressedReason = null
+  if (successes === 0) {
+    savingsSuppressedReason = 'No observed successful requests (0 successes); winner and headline savings are suppressed until usable output is established.'
+  } else if (!comparablePriced.length) {
+    savingsSuppressedReason = 'No priced provider covers all required deliverables (' + requiredCapabilities.join(', ') + ').'
+  } else {
+    winner = comparablePriced[0].name
+    savings = current == null ? null : Number((current - comparablePriced[0].monthly).toFixed(4))
+  }
+  const comparability = {
+    requiredCapabilities,
+    hasSuccesses: successes > 0,
+    comparableCount: rows.filter(r => !r.partial).length,
+    partialCount: rows.filter(r => Boolean(r.partial)).length,
+    winner,
+    savingsSuppressedReason,
+  }
   const changes = change(records, totals, state, requests, successes, from, to, monthlyScale)
   return { verified:PRICING.verified, sources, monthlyScale, concurrency, apifyCuScale, requests, successes, cu, gb,
     summary:{ advertised:details.length, observed, observedCount, billed, modeled:credits.Firecrawl/monthlyScale, delta:billed-details.length },
-    rows, savings, changes, details }
+    rows, winner, savings, savingsSuppressedReason, comparability, changes, details }
 }

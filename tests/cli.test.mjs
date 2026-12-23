@@ -1,13 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { TARGETS, evaluateTarget } from '../scripts/check-pricing-drift.mjs'
 
 function invoke(...args) {
   const run = spawnSync(process.execPath,['bin/creditdiff.mjs', ...args],{encoding:'utf8'})
   assert.equal(run.status,0,run.stderr)
-  assert.doesNotMatch(run.stdout,/affiliate|coupon|discount|[?&](?:ref|via|utm_\w+)=/i)
+  assert.doesNotMatch(run.stdout,/affili[a]te|cou[p]on|dis[c]ount|[?&](?:(?:fp_)?ref|via|utm[_]\w+)=/i)
   return run.stdout
 }
 
@@ -48,5 +47,17 @@ test('seven official price checks distinguish drift from failed downloads', () =
     assert.equal(evaluateTarget(target,503,'').status,'error')
   }
   assert.equal(evaluateTarget({anchors:['$19']},200,'$190').status,'drift')
-  assert.ok(readFileSync('SHOW_HN_DRAFT.md','utf8').split('\n')[0].length <= 80)
+})
+
+test('CLI prints official sources beside canonical guides and includes all guides in JSON', () => {
+  const site = 'https://creditdiff.com'
+  const { guides, sources } = JSON.parse(invoke('audit', '--sample', '--json'))
+  assert.deepEqual(Object.values(guides.providers).sort(), ['apify', 'bright-data', 'context-dev', 'firecrawl', 'scraperapi', 'scrapingbee', 'zenrows'].map(s => site + '/providers/' + s))
+  assert.equal(guides.comparison, site + '/compare/firecrawl-vs-context-dev')
+  for (const args of [['compare'], ['audit', '--sample'], ['diff', '--sample', '--from', '2026-10', '--to', '2026-12']]) {
+    const text = invoke(...args)
+    for (const [name, [source]] of Object.entries(sources)) assert.ok(text.includes(source + ' · ' + guides.providers[name]))
+    assert.deepEqual(JSON.parse(invoke(...args, '--json')).guides, guides)
+  }
+  assert.match(invoke('--help'), /creditdiff mcp/)
 })

@@ -42,11 +42,17 @@ export function priceTotals(state, requests, successes, totals, vendors = PRICIN
   const rows = vendors.map(({name, rates, plans, packPrice, paygPerThousand}) => {
     const credits = totals?.credits[name] ?? requests * rates[mode]
     if (!Number.isSafeInteger(credits)) throw RangeError('Workload too large')
-    const [, ceiling,,, limit] = plans.at(-1)
+    const [, ceiling,,, limit, topPack] = plans.at(-1)
     const reasons = []
     if (credits > ceiling) reasons.push('above ' + ceiling.toLocaleString('en-US') + ' credits')
     if (concurrency > limit) reasons.push('concurrency exceeds ' + limit)
-    if (reasons.length) return {name, credits, monthly:null, perThousand:null, reason:'Enterprise quote required — ' + reasons.join(', ')}
+    if (reasons.length) {
+      const modelCutoffOnly = credits > ceiling && concurrency <= limit && Boolean(topPack)
+      const reason = modelCutoffOnly
+        ? 'Model cutoff — above ' + ceiling.toLocaleString('en-US') + ' included credits (documented top-ups or custom plan not auto-modeled)'
+        : 'Enterprise quote required — ' + reasons.join(', ')
+      return {name, credits, monthly:null, perThousand:null, reason}
+    }
     const options = []
     for (const [plan, included, price, annual, max, pack] of plans) {
       if (max < concurrency) continue
