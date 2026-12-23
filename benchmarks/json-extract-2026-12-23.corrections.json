@@ -1,0 +1,43 @@
+{
+  "manifestVersion": "1.0.0",
+  "createdAt": "2026-12-23T06:30:00Z",
+  "targetArtifact": "benchmarks/json-extract-2026-12-23.json",
+  "targetSha256": "f135e8132893618f8189463db739decf61c0eaecdf2a3b65361adf7b7ceb8038",
+  "targetBytes": 14220,
+  "policy": "Original benchmark JSON bytes are preserved verbatim. Apply these verified ground-truth corrections during replay scoring without re-running paid or free API calls.",
+  "corrections": [
+    {
+      "rowId": "03",
+      "url": "https://www.scrapingbee.com/pricing/",
+      "field": "expected.monthly_usd",
+      "originalValue": 49,
+      "correctedValue": 19,
+      "annualAltUsd": null,
+      "verifiedDate": "2026-12-23",
+      "sourceUrl": "https://www.scrapingbee.com/pricing/",
+      "reason": "Published entry paid plan on Dec 23, 2026 is Hobby at $19/mo (100,000 credits); $49/mo is the legacy Freelance tier."
+    },
+    {
+      "rowId": "05",
+      "url": "https://www.zenrows.com/pricing",
+      "field": "expected.monthly_usd",
+      "originalValue": 69,
+      "correctedValue": 19,
+      "annualAltUsd": 16,
+      "verifiedDate": "2026-12-23",
+      "sourceUrl": "https://www.zenrows.com/pricing",
+      "reason": "Published entry monthly-billed plan on Dec 23, 2026 is $19/mo ($16/mo billed annually); $69/mo is the higher Developer tier."
+    },
+    {
+      "rowId": "06",
+      "url": "https://apify.com/pricing",
+      "field": "expected.monthly_usd",
+      "originalValue": 39,
+      "correctedValue": 19,
+      "annualAltUsd": null,
+      "verifiedDate": "2026-12-23",
+      "sourceUrl": "https://apify.com/pricing",
+      "reason": "Published entry paid plan on Dec 23, 2026 is Starter at $19/mo; $39/mo reflects an older Starter tier."
+    }
+  ]
+}

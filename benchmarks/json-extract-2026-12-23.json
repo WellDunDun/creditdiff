@@ -1,0 +1,556 @@
+{
+  "runDate": "2026-12-23T00:24:28.368Z",
+  "name": "Structured JSON Extraction Benchmark (12 Public URLs: 8 Pricing + 4 Abstention Controls)",
+  "pacingMs": 6500,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "brand_name": {
+        "type": "string"
+      },
+      "is_pricing_page": {
+        "type": "boolean"
+      },
+      "has_free_tier_or_trial": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "starter_monthly_usd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "enterprise_tier_mentioned": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "brand_name",
+      "is_pricing_page",
+      "has_free_tier_or_trial",
+      "starter_monthly_usd",
+      "enterprise_tier_mentioned"
+    ]
+  },
+  "instructions": "Extract strictly from facts stated on this page. For starter_monthly_usd, return the lowest paid monthly-billed subscription plan price in USD (not annual-billed equivalent, not one-time PAYG credit top-up); return null if this is not a pricing page or no monthly subscription plan price is listed.",
+  "summary": {
+    "firecrawl": {
+      "attempts": 12,
+      "http200": 12,
+      "validJson": 12,
+      "pricingClassifiedCorrect": 8,
+      "abstentionExactNullPass": 3,
+      "totalCredits": 60,
+      "creditsPerAttempt": 5,
+      "p50Ms": 2013,
+      "p95Ms": 10622
+    },
+    "context-dev": {
+      "attempts": 12,
+      "http200": 12,
+      "validJson": 12,
+      "pricingClassifiedCorrect": 8,
+      "abstentionExactNullPass": 4,
+      "totalCredits": 60,
+      "creditsPerAttempt": 5,
+      "p50Ms": 1325,
+      "p95Ms": 2135
+    }
+  },
+  "rows": [
+    {
+      "id": "01",
+      "bucket": "pricing",
+      "url": "https://www.firecrawl.dev/pricing",
+      "expected": {
+        "brand": "firecrawl",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 19,
+        "annual_alt_usd": 16,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 2074,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Firecrawl",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 16,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1218,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Firecrawl",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 19,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "02",
+      "bucket": "pricing",
+      "url": "https://www.context.dev/pricing",
+      "expected": {
+        "brand": "context",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 30,
+        "annual_alt_usd": null,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 2072,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Context.dev",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 30,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1100,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Context.dev",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 30,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "03",
+      "bucket": "pricing",
+      "url": "https://www.scrapingbee.com/pricing/",
+      "expected": {
+        "brand": "scrapingbee",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 49,
+        "annual_alt_usd": 19,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 1816,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "ScrapingBee",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 19,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1117,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "ScrapingBee",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 19,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "04",
+      "bucket": "pricing",
+      "url": "https://www.scraperapi.com/pricing/",
+      "expected": {
+        "brand": "scraperapi",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 49,
+        "annual_alt_usd": null,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 2388,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "ScraperAPI",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 49,
+          "enterprise_tier_mentioned": null
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1486,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "ScraperAPI",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 49,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "05",
+      "bucket": "pricing",
+      "url": "https://www.zenrows.com/pricing",
+      "expected": {
+        "brand": "zenrows",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 69,
+        "annual_alt_usd": null,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 1956,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Zenrows",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 16,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1399,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Zenrows",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 19,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "06",
+      "bucket": "pricing",
+      "url": "https://apify.com/pricing",
+      "expected": {
+        "brand": "apify",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 39,
+        "annual_alt_usd": 19,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 1805,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Apify",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 19,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1259,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Apify",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 19,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "07",
+      "bucket": "pricing",
+      "url": "https://www.cloudflare.com/plans/developer-platform/",
+      "expected": {
+        "brand": "cloudflare",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 5,
+        "annual_alt_usd": null,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 2007,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Cloudflare",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 5,
+          "enterprise_tier_mentioned": null
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1877,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Cloudflare",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 5,
+          "enterprise_tier_mentioned": false
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "08",
+      "bucket": "pricing",
+      "url": "https://supabase.com/pricing",
+      "expected": {
+        "brand": "supabase",
+        "is_pricing_page": true,
+        "has_free": true,
+        "monthly_usd": 25,
+        "annual_alt_usd": null,
+        "enterprise": true
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 4351,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Supabase",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 25,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1505,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Supabase",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": 25,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "09",
+      "bucket": "abstention",
+      "url": "https://playwright.dev/docs/intro",
+      "expected": {
+        "brand": "playwright",
+        "is_pricing_page": false,
+        "has_free": null,
+        "monthly_usd": null,
+        "enterprise": null
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 1923,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "",
+          "is_pricing_page": false,
+          "has_free_tier_or_trial": null,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": null
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1004,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Playwright",
+          "is_pricing_page": false,
+          "has_free_tier_or_trial": null,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": null
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "10",
+      "bucket": "abstention",
+      "url": "https://www.firecrawl.dev/changelog/may5",
+      "expected": {
+        "brand": "firecrawl",
+        "is_pricing_page": false,
+        "has_free": null,
+        "monthly_usd": null,
+        "enterprise": null
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 1573,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Firecrawl",
+          "is_pricing_page": false,
+          "has_free_tier_or_trial": null,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": null
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1251,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Firecrawl",
+          "is_pricing_page": false,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "11",
+      "bucket": "abstention",
+      "url": "https://docs.zenrows.com/first-steps/faq",
+      "expected": {
+        "brand": "zenrows",
+        "is_pricing_page": false,
+        "has_free": null,
+        "monthly_usd": null,
+        "enterprise": null
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 18287,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Zenrows",
+          "is_pricing_page": true,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 1391,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "Zenrows",
+          "is_pricing_page": false,
+          "has_free_tier_or_trial": true,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": true
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "12",
+      "bucket": "abstention",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259.html",
+      "expected": {
+        "brand": "rfc",
+        "is_pricing_page": false,
+        "has_free": null,
+        "monthly_usd": null,
+        "enterprise": null
+      },
+      "firecrawl": {
+        "status": 200,
+        "ms": 2019,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "",
+          "is_pricing_page": false,
+          "has_free_tier_or_trial": null,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": null
+        },
+        "error": null
+      },
+      "context-dev": {
+        "status": 200,
+        "ms": 2451,
+        "credits": 5,
+        "validJson": true,
+        "data": {
+          "brand_name": "RFC Editor",
+          "is_pricing_page": false,
+          "has_free_tier_or_trial": null,
+          "starter_monthly_usd": null,
+          "enterprise_tier_mentioned": null
+        },
+        "error": null
+      }
+    }
+  ]
+}

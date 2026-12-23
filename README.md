@@ -79,4 +79,14 @@ Diff isolates documented Firecrawl rule changes in month-end scenarios from May 
 
 The sample records Firecrawl response charges from December 22, 2026. PDF counts are inferred from those charges. The separate Context.dev run also returned 25 successes. Run `npm test` locally. The optional weekly workflow checks published pricing text without accessing workloads.
 
+## Reproduce the December 23 JSON extraction benchmark
+
+The raw 12-URL extraction receipt (`benchmarks/json-extract-2026-12-23.json`, SHA-256 `f135e8132893618f8189463db739decf61c0eaecdf2a3b65361adf7b7ceb8038`), its immutable scoring-key correction manifest (`benchmarks/json-extract-2026-12-23.corrections.json`), and the standalone verifier live in `benchmarks/`:
+
+```sh
+node benchmarks/score-json-bench.mjs
+```
+
+It checks the artifact digest, validates every response against the recorded 5-field JSON Schema, and prints both the primary scores (`12/12` Context.dev vs `9/12` Firecrawl) and the five-field editorial sensitivity rubric (`9/12` vs `5/12`).
+
 MIT · Daniel Petro
