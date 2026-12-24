@@ -43,7 +43,13 @@ async function main([command,...args]) {
   if (compare) {
     result = { ...compareWorkloads({...params, pages:Number(v.pages ?? 50000), mode:v.mode ?? 'antibot',
       billing:v.billing ?? 'monthly', retryFactor:Number(v.retry ?? 1)}), verified:PRICING.verified, sources }
-    lines = [result.requests+' attempts/month', ...plans(result.rows), result.insight]
+    const bd = result.brightDataBilling
+    lines = [
+      result.requests+' attempts/month · paid-plan estimates only (free tiers excluded)',
+      ...plans(result.rows),
+      result.insight,
+      'Bright Data Web Unlocker · ' + usd(bd.successCountMonthlyUsd) + ' success-count estimate vs ' + usd(bd.allAttemptsMonthlyUsd) + ' if all ' + result.requests + ' attempts billable (custom zone features; not an invoice)',
+    ]
   } else {
     if (command === 'diff' && (!v.from || !v.to)) throw Error('Specify --from and --to in YYYY-MM format')
     const path = v.sample ? new URL('../fixtures/sample-benchmark-workload.jsonl',import.meta.url) : positionals[0]
@@ -58,22 +64,27 @@ async function main([command,...args]) {
       result = report
       const s = report.summary
       const deviations = report.details.filter(r => r.billed !== 1 || r.billed !== r.credits.Firecrawl || r.mode !== 'static' || r.ocrPages || r.jsonExtract)
+      const sp = report.statusProvenance
+      const bd = report.brightDataBilling
       lines = [
         'Firecrawl per run · '+s.billed+' billed/estimated vs '+s.advertised+' advertised ('+signed(s.delta)+')',
         s.observed+' observed across '+s.observedCount+' rows · '+s.modeled+' modeled across all rows',
-        ...deviations.map(r => [r.url, r.mode, 'HTTP '+r.status, r.pdfPages && r.pdfPages+' PDF pages', r.jsonExtract && 'JSON',
+        'Status provenance (no network fetch) · '+sp.inputRows.supplied+' user-reported (not provider-verified), '+sp.inputRows.assumed+' assumed HTTP 200',
+        ...deviations.map(r => [r.url, r.mode, 'HTTP '+r.status+(r.statusSupplied ? ' user-reported' : ' assumed'), r.pdfPages && r.pdfPages+' PDF pages', r.jsonExtract && 'JSON',
           r.ocrPages && r.ocrPages+' OCR pages', r.billed+(r.actualCredits == null ? ' estimated' : ' observed'),
           ...Object.entries(r.credits).map(([k,n])=>k+' '+n)].filter(Boolean).join(' · ')),
-        report.requests+' monthly attempts · '+report.successes+' successes · '+report.concurrency+' concurrent',
-        ...plans(report.rows), report.savingsSuppressedReason ? 'Savings suppressed · ' + report.savingsSuppressedReason :
-          report.savings == null ? 'Savings unavailable · Firecrawl cost unmodeled' : 'Potential savings vs modeled Firecrawl to ' + report.winner + ' ' + usd(report.savings) + '/mo (comparable deliverables)',
+        report.requests+' monthly attempts · '+report.successes+' modeled successes ('+sp.monthlySuccesses.userReported+' user-reported, '+sp.monthlySuccesses.assumed+' assumed) · '+report.concurrency+' concurrent',
+        ...plans(report.rows),
+        'Bright Data Web Unlocker · '+usd(bd.successCountMonthlyUsd)+' success-count estimate vs '+usd(bd.allAttemptsMonthlyUsd)+' if all '+report.requests+' attempts billable (custom zone features; not an invoice)',
+        report.savingsSuppressedReason ? 'Savings suppressed · ' + report.savingsSuppressedReason :
+          report.savings == null ? 'Savings unavailable · Firecrawl cost unmodeled' : 'Projected paid-plan savings vs modeled Firecrawl to ' + report.winner + ' ' + usd(report.savings) + '/mo (comparable deliverables; not an actual bill)',
         ...changes(report.changes)
       ]
     }
   }
   if (v.json) return console.log(JSON.stringify({...result, guides},null,2))
-  console.log(['CreditDiff · monthly USD · rules '+PRICING.verified,...lines,
-    'Paid rates only. Apify CU is an editable assumption. Other tools may require separate PDF or extraction work.',
+  console.log(['CreditDiff · monthly USD · rate snapshot '+PRICING.verified+' (not outcome or invoice proof)',...lines,
+    'Paid recurring plans and no-minimum PAYG only — excludes free tiers (e.g., eligible Firecrawl Free 1,000/mo at $0 + $5/2,500 packs at concurrency 2). Apify CU is an editable assumption. Other tools may require separate PDF or extraction work.',
     guides.comparison, compare ? guides.calculator : command === 'audit' ? guides.audit : guides.changes,
     ...Object.entries(sources).map(([name,urls]) => name+' '+urls[0]+' · '+guides.providers[name])].join('\n'))
 }

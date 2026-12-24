@@ -1,0 +1,109 @@
+{
+  "version": "1.0.0",
+  "verifiedDate": "2026-12-24",
+  "description": "Status provenance, paid-only scope, and Bright Data Web Unlocker bounded billing regression fixtures.",
+  "cases": [
+    {
+      "id": "bare_url_assumed_200_conc2",
+      "input": "https://example.org/item",
+      "options": { "monthlyScale": 1000, "concurrency": 2 },
+      "expected": {
+        "requests": 1000,
+        "successes": 1000,
+        "winner": "Bright Data Web Unlocker",
+        "savings": 17.5,
+        "savingsSuppressed": false,
+        "inputRows": { "total": 1, "supplied": 0, "assumed": 1 },
+        "monthlyRequests": { "total": 1000, "supplied": 0, "assumed": 1000 },
+        "monthlySuccesses": { "total": 1000, "userReported": 0, "assumed": 1000 },
+        "brightDataSuccessUsd": 1.5,
+        "brightDataAllAttemptsUsd": 1.5
+      }
+    },
+    {
+      "id": "explicit_jsonl_200_conc2",
+      "input": "{\"url\":\"https://example.org/item\",\"status\":200}",
+      "options": { "monthlyScale": 1000, "concurrency": 2 },
+      "expected": {
+        "requests": 1000,
+        "successes": 1000,
+        "winner": "Bright Data Web Unlocker",
+        "savings": 17.5,
+        "savingsSuppressed": false,
+        "inputRows": { "total": 1, "supplied": 1, "assumed": 0 },
+        "monthlyRequests": { "total": 1000, "supplied": 1000, "assumed": 0 },
+        "monthlySuccesses": { "total": 1000, "userReported": 1000, "assumed": 0 },
+        "brightDataSuccessUsd": 1.5,
+        "brightDataAllAttemptsUsd": 1.5
+      }
+    },
+    {
+      "id": "explicit_jsonl_429_zero_success",
+      "input": "{\"url\":\"https://example.org/item\",\"status\":429}",
+      "options": { "monthlyScale": 1000, "concurrency": 2 },
+      "expected": {
+        "requests": 1000,
+        "successes": 0,
+        "winner": null,
+        "savings": null,
+        "savingsSuppressed": true,
+        "inputRows": { "total": 1, "supplied": 1, "assumed": 0 },
+        "monthlyRequests": { "total": 1000, "supplied": 1000, "assumed": 0 },
+        "monthlySuccesses": { "total": 0, "userReported": 0, "assumed": 0 },
+        "brightDataSuccessUsd": 0,
+        "brightDataAllAttemptsUsd": 1.5
+      }
+    },
+    {
+      "id": "mixed_omitted_and_explicit_404",
+      "input": "https://example.org/a\n{\"url\":\"https://example.org/b\",\"status\":404}",
+      "options": { "monthlyScale": 1000, "concurrency": 2 },
+      "expected": {
+        "requests": 2000,
+        "successes": 1000,
+        "winner": "Bright Data Web Unlocker",
+        "savings": 17.5,
+        "savingsSuppressed": false,
+        "inputRows": { "total": 2, "supplied": 1, "assumed": 1 },
+        "monthlyRequests": { "total": 2000, "supplied": 1000, "assumed": 1000 },
+        "monthlySuccesses": { "total": 1000, "userReported": 0, "assumed": 1000 },
+        "brightDataSuccessUsd": 1.5,
+        "brightDataAllAttemptsUsd": 3
+      }
+    },
+    {
+      "id": "sitemap_xml_assumed_200",
+      "input": "<urlset><url><loc>https://example.org/a</loc></url><url><loc>https://example.org/b</loc></url></urlset>",
+      "options": { "monthlyScale": 500, "concurrency": 2 },
+      "expected": {
+        "requests": 1000,
+        "successes": 1000,
+        "winner": "Bright Data Web Unlocker",
+        "savings": 17.5,
+        "savingsSuppressed": false,
+        "inputRows": { "total": 2, "supplied": 0, "assumed": 2 },
+        "monthlyRequests": { "total": 1000, "supplied": 0, "assumed": 1000 },
+        "monthlySuccesses": { "total": 1000, "userReported": 0, "assumed": 1000 },
+        "brightDataSuccessUsd": 1.5,
+        "brightDataAllAttemptsUsd": 1.5
+      }
+    },
+    {
+      "id": "brightdata_bounded_1x200_4x404_x200",
+      "input": "{\"url\":\"https://example.org/ok\",\"status\":200}\n{\"url\":\"https://example.org/m1\",\"status\":404}\n{\"url\":\"https://example.org/m2\",\"status\":404}\n{\"url\":\"https://example.org/m3\",\"status\":404}\n{\"url\":\"https://example.org/m4\",\"status\":404}",
+      "options": { "monthlyScale": 200, "concurrency": 5 },
+      "expected": {
+        "requests": 1000,
+        "successes": 200,
+        "winner": "Bright Data Web Unlocker",
+        "savings": 18.7,
+        "savingsSuppressed": false,
+        "inputRows": { "total": 5, "supplied": 5, "assumed": 0 },
+        "monthlyRequests": { "total": 1000, "supplied": 1000, "assumed": 0 },
+        "monthlySuccesses": { "total": 200, "userReported": 200, "assumed": 0 },
+        "brightDataSuccessUsd": 0.3,
+        "brightDataAllAttemptsUsd": 1.5
+      }
+    }
+  ]
+}

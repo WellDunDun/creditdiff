@@ -19,7 +19,7 @@ function tool(name, description, properties, run) {
 }
 
 const tools = [
-  tool('compare_costs', 'Compare monthly USD estimates for seven scraping APIs and self-managed Playwright.', {
+  tool('compare_costs', 'Compare modeled paid-plan monthly USD estimates for seven scraping APIs and self-managed Playwright.', {
     pages: integer('Successful pages per month'),
     mode: choice('Rendering mode', ['static', 'js', 'antibot', 'stealth'], defaults.mode),
     billing: choice('Billing period', ['monthly', 'annual'], defaults.billing),
@@ -32,7 +32,7 @@ const tools = [
     return { verified: PRICING.verified, currency: PRICING.currency, ...result, rows: guidedRows(rows),
       guideUrl: guides.calculator, comparisonUrl: guides.comparison }
   }),
-  tool('audit_workload', 'Replay sanitized HTTP(S) URLs, sitemap XML or JSONL locally. Returns totals only.', {
+  tool('audit_workload', 'Replay sanitized HTTP(S) URLs, sitemap XML or JSONL locally without fetching. Returns aggregate modeled totals, status provenance and paid-plan scope.', {
     workload: { type: 'string', minLength: 1, maxLength: 500000, description: 'Workload text with private tokens removed' },
     runsPerMonth: { ...integer('Workload repetitions per month'), default: 1 },
     concurrency: { ...concurrency, default: 5 }, apifyCuScale,
@@ -40,8 +40,10 @@ const tools = [
   }, ({ workload, runsPerMonth, compareSnapshot, ...options }) => {
     const report = audit(parseWorkload(workload), { ...options, monthlyScale: runsPerMonth, from: compareSnapshot })
     const { verified, monthlyScale, concurrency, apifyCuScale, requests, successes, cu, gb, summary,
+      statusProvenance, pricingScope, brightDataBilling,
       winner, savings, savingsSuppressedReason, comparability, changes, rows } = report
     return { verified, monthlyScale, concurrency, apifyCuScale, requests, successes, cu, gb, summary,
+      statusProvenance, pricingScope, brightDataBilling,
       winner, savings, savingsSuppressedReason, comparability, changes, rows: guidedRows(rows),
       guideUrl: guides.audit, comparisonUrl: guides.comparison }
   }),

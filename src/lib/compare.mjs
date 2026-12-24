@@ -6,12 +6,41 @@ export const defaults = {
   vps: 40, proxyPerGb: 4, mbPerPage: 1.5, opsHours: 4, hourlyRate: 80
 }
 
+function unlockerMonthly(billableCount) {
+  const u = PRICING.unlocker
+  const payg = billableCount * u.paygPerThousand / 1000
+  const scale = u.scaleMonthly + Math.max(0, billableCount - u.included) * u.extraPerThousand / 1000
+  return Number(Math.min(payg, scale).toFixed(4))
+}
+
+export function buildPricingScope() {
+  return {
+    scope: PRICING.scope,
+    rateSnapshotDate: PRICING.verified,
+    rateSnapshotNote: 'Pricing verified date is a published rate snapshot, not outcome or invoice proof.',
+    paidOnlyExclusions: 'Models paid recurring plans and no-minimum PAYG only. Excludes free tiers and conditional free+pack paths (e.g., eligible single-team Firecrawl Free 1,000 credits/mo at $0 + $5/2,500 packs at concurrency 2, Context.dev 1,000/mo free, Bright Data 5,000/mo free, Apify $5 free). Rankings are modeled paid-plan estimates, not lowest all-plan cost or actual bill savings.',
+  }
+}
+
+export function brightDataBilling(requests, successes) {
+  return {
+    defaultMode: 'success-count-estimate',
+    successCountMonthlyUsd: unlockerMonthly(successes),
+    allAttemptsMonthlyUsd: unlockerMonthly(requests),
+    caveat: 'Default Web Unlocker bills target successes; enabling custom zone features bills 100% of attempts, and provider HTTP 200 differs from target x-brd-status-code. Estimates are not invoices.',
+    sources: [
+      'https://docs.brightdata.com/products/web-unlocker/introduction#faq',
+      'https://docs.brightdata.com/products/web-unlocker/send-your-first-request',
+    ],
+  }
+}
+
 /**
  * @typedef {{ name: string, credits?: number, packs?: number } & (
  *   { monthly: number, perThousand: number, plan: string, reason?: never } |
  *   { monthly: null, perThousand: null, reason: string, plan?: never }
  * )} Estimate
- * @returns {{ requests: number, rows: Estimate[], insight: string }}
+ * @returns {{ requests: number, rows: Estimate[], insight: string, pricingScope: ReturnType<typeof buildPricingScope>, brightDataBilling: ReturnType<typeof brightDataBilling> }}
  */
 export function compareWorkloads(input = {}) {
   const state = { ...defaults, ...input }
@@ -32,7 +61,11 @@ export function compareWorkloads(input = {}) {
   const [digits, fraction = ''] = String(retryFactor).split('.')
   const denominator = 10n ** BigInt(fraction.length)
   const requests = Number((BigInt(pages) * BigInt(digits + fraction) + denominator - 1n) / denominator)
-  return priceTotals(state, requests, pages)
+  return {
+    ...priceTotals(state, requests, pages),
+    pricingScope: buildPricingScope(),
+    brightDataBilling: brightDataBilling(requests, pages),
+  }
 }
 
 // Pick one plan per provider after aggregating every mode in a mixed workload.

@@ -20,8 +20,8 @@ test("480 workload results match the verified calculator", () => {
     for (const pages of [1,15000,15001,50000,100000,100001,332667,500000,1000000,1000001])
     for (const concurrency of [5,20,101])
     for (const retryFactor of [1,1.25]) {
-      const result = compareWorkloads({ mode,billing,pages,concurrency,retryFactor });
-      hash.update(JSON.stringify(result));
+      const { requests, rows, insight } = compareWorkloads({ mode,billing,pages,concurrency,retryFactor });
+      hash.update(JSON.stringify({ requests, rows, insight }));
     }
     assert.equal(hash.digest("hex"), expected[mode], mode);
   }

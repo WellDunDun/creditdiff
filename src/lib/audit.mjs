@@ -1,4 +1,4 @@
-import { defaults, PRICING, priceTotals } from './compare.mjs'
+import { brightDataBilling, buildPricingScope, defaults, PRICING, priceTotals } from './compare.mjs'
 
 export const history = [
   { date: '2025-05-08', rule: 'Enhanced Mode costs 5 credits', source: 'https://www.firecrawl.dev/changelog/may5' },
@@ -44,6 +44,7 @@ function parseLine(text, line) {
   let url
   try { url = new URL(data.url) } catch { invalid('URL') }
   if (url.username || url.password) invalid('URL with credentials')
+  const statusSupplied = Object.hasOwn(data, 'status') && data.status !== undefined
   const { status = 200, actualCredits, ocrPages = 0 } = data
   const mode = data.mode === 'pdf' ? 'static' : data.mode ?? classify(url)
   if (!['static','js','antibot','stealth'].includes(mode)) invalid('mode')
@@ -55,7 +56,7 @@ function parseLine(text, line) {
   const pdfPages = pdf ? (data.pdfPages === undefined ? 1 : data.pdfPages) : 0
   if (pdf && !integer(pdfPages)) invalid('pdfPages')
   if (!integer(ocrPages, 0, pdfPages)) invalid('ocrPages')
-  return { url:data.url, mode, status, jsonExtract, pdfPages, ocrPages, actualCredits, line }
+  return { url:data.url, mode, status, statusSupplied, jsonExtract, pdfPages, ocrPages, actualCredits, line }
 }
 
 // Read only URL entries. Never resolve XML entities, sitemap indexes or network references.
@@ -176,8 +177,23 @@ export function audit(records, { monthlyScale = 1, concurrency = 5, apifyCuScale
     winner,
     savingsSuppressedReason,
   }
+  const suppliedRows = sum(r => Number(Boolean(r.statusSupplied)))
+  const assumedRows = details.length - suppliedRows
+  const monthlySupplied = suppliedRows * monthlyScale
+  const monthlyAssumed = assumedRows * monthlyScale
+  const suppliedSuccesses = sum(r => Number(Boolean(r.statusSupplied) && r.success)) * monthlyScale
+  const assumedSuccesses = sum(r => Number(!r.statusSupplied && r.success)) * monthlyScale
+  const statusProvenance = {
+    networkFetched: false,
+    inputRows: { total: details.length, supplied: suppliedRows, assumed: assumedRows },
+    monthlyRequests: { total: requests, supplied: monthlySupplied, assumed: monthlyAssumed },
+    monthlySuccesses: { total: successes, userReported: suppliedSuccesses, assumed: assumedSuccesses },
+    suppliedSource: 'user-reported (not provider-verified)',
+    assumedRule: 'Omitted HTTP status defaults to 200 without fetching URLs; modeled successes and projected savings are not verified provider outcomes.',
+  }
   const changes = change(records, totals, state, requests, successes, from, to, monthlyScale)
   return { verified:PRICING.verified, sources, monthlyScale, concurrency, apifyCuScale, requests, successes, cu, gb,
     summary:{ advertised:details.length, observed, observedCount, billed, modeled:credits.Firecrawl/monthlyScale, delta:billed-details.length },
+    statusProvenance, pricingScope:buildPricingScope(), brightDataBilling:brightDataBilling(requests, successes),
     rows, winner, savings, savingsSuppressedReason, comparability, changes, details }
 }

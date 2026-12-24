@@ -13,7 +13,7 @@ npx creditdiff diff --sample --monthly-scale 300 --from 2026-10 --to 2026-12
 
 ## Local MCP server for coding agents
 
-`creditdiff@0.1.0` includes a zero-dependency local MCP server over stdio. Register it directly with `npx`:
+`creditdiff` includes a zero-dependency local MCP server over stdio. Register it directly with `npx`:
 
 **Claude Code**
 
@@ -45,8 +45,8 @@ To run offline from a local checkout instead of `npx`, use `node "$PWD/bin/credi
 
 Ask the agent to compare 100,000 protected pages a month, then check the assumptions behind the cheapest comparable provider. The server reads JSON-RPC messages over stdio and uses the bundled pricing snapshot. It needs no API key, reads no workload files, makes no network calls and returns links for humans to open. Your agent host may process prompts remotely. Remove secrets before sharing any input.
 
-- `creditdiff_compare_costs` accepts `{"pages":100000,"mode":"antibot"}` and returns eight monthly estimates.
-- `creditdiff_audit_workload` accepts `{"workload":"https://example.org/report.pdf 6","runsPerMonth":1000}`. Only aggregates leave the server. Check `comparability` before quoting a winner. Rows marked `partial` omit required PDF, OCR or JSON work and cannot win. Zero successes suppress the winner, savings and cost per thousand successes. Check `savingsSuppressedReason` and never treat a null estimate as zero.
+- `creditdiff_compare_costs` accepts `{"pages":100000,"mode":"antibot"}` and returns eight modeled paid-plan monthly estimates, `pricingScope` (explicitly excluding free tiers and conditional free+pack paths), and `brightDataBilling` (success-count estimate vs all-attempt upper bound when custom zone features are enabled).
+- `creditdiff_audit_workload` accepts `{"workload":"https://example.org/report.pdf 6","runsPerMonth":1000}`. Only aggregates leave the server. Returns `statusProvenance` (supplied user-reported vs assumed HTTP 200 counts, `networkFetched: false`), `pricingScope`, and `brightDataBilling`. Check `comparability` before quoting a winner. Rows marked `partial` omit required PDF, OCR or JSON work and cannot win. Zero successes suppress the winner, savings and cost per thousand successes. Check `savingsSuppressedReason` and never treat a null estimate as zero.
 - `creditdiff_pdf_cost` accepts `{"pdfCount":50,"avgPagesPerPdf":6,"ocrPages":2,"jsonExtract":true}` and breaks down credits per PDF and month.
 - `creditdiff_list_pricing_changes` accepts `{}` and returns dated Firecrawl rules and sources.
 
