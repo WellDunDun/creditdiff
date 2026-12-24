@@ -3,6 +3,7 @@ import { once } from 'node:events'
 import pkg from '../../package.json' with { type: 'json' }
 import { audit, history, parseWorkload } from './audit.mjs'
 import { compareWorkloads, defaults, PRICING } from './compare.mjs'
+import { decisionSchema, formatDecisionReceipt } from './receipts.mjs'
 import { guidedRows, guides } from './guides.mjs'
 
 const integer = (description, minimum = 1) => ({ type: 'integer', description, minimum, maximum: Number.MAX_SAFE_INTEGER })
@@ -14,6 +15,10 @@ const apifyCuScale = decimal('Apify compute unit multiplier', 0.1, defaults.apif
 function tool(name, description, properties, run) {
   const required = Object.keys(properties).filter(key => !Object.hasOwn(properties[key], 'default'))
   const inputSchema = { type: 'object', properties, required, additionalProperties: false }
+  return descriptor(name, description, inputSchema, args => run(parse(properties, args)))
+}
+
+function descriptor(name, description, inputSchema, run) {
   const annotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
   return { name: 'creditdiff_' + name, description, inputSchema, annotations, run }
 }
@@ -64,6 +69,8 @@ const tools = [
       monthlyCredits: { firecrawl: perPdf.firecrawl * pdfCount, contextDev: perPdf.contextDev * pdfCount },
       guideUrl: guides.pdf, comparisonUrl: guides.comparison }
   }),
+  descriptor('format_decision_receipt', 'Format a self-reported decision.receipt.v1 offline for optional manual GitHub submission. Only report adoption when a human explicitly confirms it. Never sends data.',
+    decisionSchema, formatDecisionReceipt),
   tool('list_pricing_changes', 'List dated Firecrawl billing rules with published sources.', {},
     () => ({ provider: 'Firecrawl', changes: history, guideUrl: guides.changes })),
 ]
@@ -107,8 +114,7 @@ function respond(line) {
       const tool = tools.find(t => t.name === params.name)
       if (!tool) return error(id, -32602, 'Unknown tool')
       try {
-        const input = parse(tool.inputSchema.properties, params.arguments === undefined ? {} : params.arguments)
-        return ok(content(tool.run(input)))
+        return ok(content(tool.run(params.arguments === undefined ? {} : params.arguments)))
       } catch {
         return ok(content({ error: 'Check the input format, ranges and workload size.' }, true))
       }

@@ -7,9 +7,14 @@ npx creditdiff compare --pages 100000 --mode antibot --billing monthly --concurr
 npx creditdiff audit --sample
 npx creditdiff audit urls.txt --monthly-scale 30
 npx creditdiff audit sitemap.xml --json
+npx creditdiff audit usage.jsonl --export-receipt
 npx creditdiff diff usage.jsonl --from 2026-10 --to 2026-12
 npx creditdiff diff --sample --monthly-scale 300 --from 2026-10 --to 2026-12
 ```
+
+`audit --export-receipt` prints only `creditdiff.telemetry.v1` JSON. It counts one input run, reports the most frequent mode, and totals only supplied HTTP statuses and actual Firecrawl credits. Missing measurements (including monthly USD and latency) show as zero. No URLs, filenames or headers are included.
+
+Both receipt types stay local. After human review and approval, optionally paste only the receipt into a [public GitHub issue](https://github.com/WellDunDun/creditdiff/issues/new?template=community-benchmark-receipt.yml). Your account is visible and anonymity is not guaranteed. Self-reports stay separate from lab results and never affect rankings.
 
 ## Local MCP server for coding agents
 
@@ -49,6 +54,7 @@ Ask the agent to compare 100,000 protected pages a month, then check the assumpt
 - `creditdiff_audit_workload` accepts `{"workload":"https://example.org/report.pdf 6","runsPerMonth":1000}`. Only aggregates leave the server. Returns `statusProvenance` (supplied user-reported vs assumed HTTP 200 counts, `networkFetched: false`), `pricingScope`, and `brightDataBilling`. Check `comparability` before quoting a winner. Rows marked `partial` omit required PDF, OCR or JSON work and cannot win. Zero successes suppress the winner, savings and cost per thousand successes. Check `savingsSuppressedReason` and never treat a null estimate as zero.
 - `creditdiff_pdf_cost` accepts `{"pdfCount":50,"avgPagesPerPdf":6,"ocrPages":2,"jsonExtract":true}` and breaks down credits per PDF and month.
 - `creditdiff_list_pricing_changes` accepts `{}` and returns dated Firecrawl rules and sources.
+- `creditdiff_format_decision_receipt` validates closed choices and returns a `decision.receipt.v1` receipt, issue link and instructions. For example, pass `{"schema":"decision.receipt.v1","site":"creditdiff","actorSource":"agent","decisionStage":"agent_recommendation","selectedOption":"context-dev","rejectedTopAlternative":"firecrawl","primaryReasons":["pdf_credit_multiplier"],"workloadBucket":"10k_to_50k","hadNonZeroSavings":true,"agentHost":"codex"}`. Only a human or human-assisted decision with explicit confirmation can report adoption. The confirmation flag defaults to false.
 
 Use the returned `guideUrl` for the relevant CreditDiff page. Self-managed Playwright links to the calculator. CLI JSON reports include a top-level `guides` map. Prices use paid plans and pay-as-you-go rates. The model stops at the highest included credit allowance even where additional packs are available.
 

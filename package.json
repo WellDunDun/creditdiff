@@ -21,6 +21,7 @@
     "src/lib/audit.mjs",
     "src/lib/guides.mjs",
     "src/lib/mcp.mjs",
+    "src/lib/receipts.mjs",
     "src/data/pricing.json",
     "fixtures/sample-benchmark-workload.jsonl"
   ],

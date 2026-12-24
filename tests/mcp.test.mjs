@@ -41,7 +41,7 @@ test('stdio handshake, notification, ping, schemas and four local calls', () => 
   const [init, ping, list, ...results] = frames.map(f => f.result)
   assert.deepEqual(init, { protocolVersion: '2025-06-18', serverInfo: { name: 'creditdiff', version: pkg.version }, capabilities: { tools: {} } })
   assert.deepEqual(ping, {})
-  assert.equal(list.tools.length, 4)
+  assert.equal(list.tools.length, 5)
   for (const tool of list.tools) {
     assert.equal(tool.annotations.readOnlyHint, true)
     assert.equal(tool.inputSchema.additionalProperties, false)

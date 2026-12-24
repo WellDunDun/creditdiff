@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs'
+import { buildTelemetryReceipt } from '../src/lib/receipts.mjs'
 import { guides } from '../src/lib/guides.mjs'
 import { parseArgs } from 'node:util'
 import { compareWorkloads, PRICING } from '../src/lib/compare.mjs'
@@ -7,7 +8,7 @@ import { parseWorkload, audit, sources } from '../src/lib/audit.mjs'
 
 const help = `CreditDiff · local scraping API billing estimates in USD
 creditdiff compare --pages 100000 --mode static|js|antibot|stealth [--billing monthly|annual] [--retry 1]
-creditdiff audit <file.txt|file.jsonl|sitemap.xml> [--monthly-scale 1]
+creditdiff audit <file.txt|file.jsonl|sitemap.xml> [--monthly-scale 1] [--export-receipt]
 creditdiff diff <file> --from 2026-10 --to 2026-12 [--monthly-scale 1]
 creditdiff mcp  (local read-only MCP server over stdio)
 Compare, audit and diff accept --concurrency N, --apify-cu-scale N and --json.
@@ -35,6 +36,7 @@ async function main([command,...args]) {
   const flags = ['concurrency','apify-cu-scale', ...(compare ? ['pages','mode','billing','retry'] : ['monthly-scale']), ...(command === 'diff' ? ['from','to'] : [])]
   const options = Object.fromEntries(flags.map(key => [key,{type:'string'}]))
   options.json = {type:'boolean'}
+  if (command === 'audit') options['export-receipt'] = {type:'boolean'}
   if (!compare) options.sample = {type:'boolean'}
   const {values:v,positionals} = parseArgs({args,options,allowPositionals:true})
   if (positionals.length !== (compare || v.sample ? 0 : 1)) throw Error(help)
@@ -55,6 +57,7 @@ async function main([command,...args]) {
     const path = v.sample ? new URL('../fixtures/sample-benchmark-workload.jsonl',import.meta.url) : positionals[0]
     const records = parseWorkload(readFileSync(path,'utf8'))
     const report = audit(records,{...params, monthlyScale:Number(v['monthly-scale'] ?? 1), from:v.from, to:v.to})
+    if (v['export-receipt']) return console.log(JSON.stringify(buildTelemetryReceipt(report), null, 2))
     if (command === 'diff') {
       result = report.changes
       lines = changes(result)

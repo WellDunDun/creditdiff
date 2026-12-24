@@ -1,0 +1,36 @@
+name: Contribute Anonymous Benchmark Receipt
+description: Share one scrubbed CreditDiff workload or decision receipt for community review.
+title: "[Community] CreditDiff receipt"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues and your GitHub profile are public. Anonymity is not guaranteed.
+        Self-reports are unverified and kept separate from lab benchmarks and cost rankings.
+        Never include raw logs, URLs, domains, filenames, invoices, identifiers or secrets.
+  - type: dropdown
+    id: schema
+    attributes:
+      label: Receipt schema
+      options:
+        - creditdiff.telemetry.v1
+        - decision.receipt.v1
+    validations:
+      required: true
+  - type: textarea
+    id: receipt
+    attributes:
+      label: Scrubbed receipt JSON
+      description: Paste only the reviewed receipt object from the audit page, CLI export or MCP formatter.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public submission
+      options:
+        - label: I reviewed this receipt, removed private information and agree to share it publicly.
+          required: true
+        - label: Any reported adoption was explicitly confirmed by a human. Recommendations alone do not count.
+          required: true
