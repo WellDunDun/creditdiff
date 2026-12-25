@@ -26,7 +26,7 @@ test('buyer skill is discoverable and links its offline example and decision wor
     'Pick, stay put or abstain', 'Optional decision receipt']) {
     assert.ok(instructions.includes('\n## ' + section + '\n'), section)
   }
-  for (const term of [fixture, 'examples/worked-audit.md', 'npx -y creditdiff@0.1.2 mcp', 'comparability',
+  for (const term of [fixture, 'examples/worked-audit.md', 'npx -y creditdiff@0.1.3 mcp', 'comparability',
     'partial: true', 'savingsSuppressedReason', 'statusProvenance', 'pricingScope', 'brightDataBilling',
     'decision.receipt.v1', 'decisionStage', 'adoptionExplicitlyReported', 'explicit consent']) {
     assert.ok(instructions.includes(term), term)
@@ -143,7 +143,7 @@ test('clean offline package replays the skill through CLI and stdio with identic
   })
   assert.equal(results.length, requests.length)
   const [init, list, compare, pdf, history, replay, failed, confirmed, abstained, ...rejected] = results
-  assert.equal(init.serverInfo.version, '0.1.2')
+  assert.equal(init.serverInfo.version, '0.1.3')
   const names = list.tools.map(tool => tool.name)
   assert.equal(names.length, 5)
   const mentioned = new Set(documents.flatMap(doc => doc.match(/\bcreditdiff_[\w-]+/g) ?? []))

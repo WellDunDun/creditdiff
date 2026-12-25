@@ -12,7 +12,7 @@ npx creditdiff diff usage.jsonl --from 2026-10 --to 2026-12
 npx creditdiff diff --sample --monthly-scale 300 --from 2026-10 --to 2026-12
 ```
 
-From this checkout, `node bin/creditdiff.mjs audit --export-receipt usage.jsonl` emits `creditdiff.telemetry.v2` for one input run. It reports the most frequent mode and excludes URLs, filenames and headers. Published npm `0.1.2` still emits legacy v1. Check the schema tag, since the local version number is unchanged. All v1 receipts are excluded from measured aggregates.
+`npx creditdiff audit usage.jsonl --export-receipt` (since `0.1.3`, or `node bin/creditdiff.mjs audit --export-receipt usage.jsonl` from this checkout) emits `creditdiff.telemetry.v2` for one input run. It reports the most frequent mode and excludes URLs, filenames and headers. Legacy `0.1.2` emitted `creditdiff.telemetry.v1`, whose receipts are excluded from measured aggregates because missing values and zero were indistinguishable.
 
 V2 reports known and unknown HTTP status counts. Assumed successes stay unknown. `creditCoverage` shows how many rows supplied actual Firecrawl credits. A partial sum covers only those rows. Missing measurements are `null`, including monthly USD and latency in CLI exports. An explicit zero is observed.
 

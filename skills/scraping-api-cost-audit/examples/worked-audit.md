@@ -2,9 +2,9 @@
 
 A synthetic Firecrawl customer requires PDF parsing and JSON extraction. They would spend $60 switching and require payback within 12 months. The [seven attempts](../fixtures/sample-workload.jsonl) include one 429 followed by a successful retry, a retired page returning 404, an eight-page PDF and a JSON extraction.
 
-## Replay with CreditDiff 0.1.2
+## Replay with CreditDiff 0.1.3
 
-Run from the skill directory with the CLI from this checkout. Published npm 0.1.2 exports legacy v1. To reproduce the v2 export from the repository root, run `node bin/creditdiff.mjs audit --export-receipt skills/scraping-api-cost-audit/fixtures/sample-workload.jsonl`.
+Run from the skill directory with the installed CreditDiff 0.1.3 CLI (or `node bin/creditdiff.mjs audit --export-receipt skills/scraping-api-cost-audit/fixtures/sample-workload.jsonl` from the repository root). Legacy `0.1.2` exported `creditdiff.telemetry.v1`.
 
 ```sh
 creditdiff audit fixtures/sample-workload.jsonl --monthly-scale 1000 --concurrency 5 --json
