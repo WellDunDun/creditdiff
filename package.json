@@ -1,5 +1,6 @@
 {
   "name": "creditdiff",
+  "mcpName": "io.github.WellDunDun/creditdiff",
   "version": "0.1.2",
   "description": "Offline scraping API credit auditor and workload replay",
   "license": "MIT",

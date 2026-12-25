@@ -1,0 +1,7 @@
+{"url":"https://catalog.example/guides","mode":"static","status":200,"actualCredits":1}
+{"url":"https://catalog.example/search","mode":"js","status":200,"actualCredits":1}
+{"url":"https://catalog.example/products/chair","mode":"antibot","status":429,"actualCredits":0}
+{"url":"https://catalog.example/products/chair","mode":"antibot","status":200,"actualCredits":1}
+{"url":"https://catalog.example/specifications.pdf","mode":"static","pdfPages":8,"status":200,"actualCredits":8}
+{"url":"https://catalog.example/details","mode":"js","jsonExtract":true,"status":200,"actualCredits":5}
+{"url":"https://catalog.example/retired","mode":"static","status":404,"actualCredits":1}
