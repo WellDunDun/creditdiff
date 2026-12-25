@@ -4,7 +4,7 @@ A synthetic Firecrawl customer requires PDF parsing and JSON extraction. They wo
 
 ## Replay with CreditDiff 0.1.2
 
-Run from the skill directory with the installed CLI.
+Run from the skill directory with the CLI from this checkout. Published npm 0.1.2 exports legacy v1. To reproduce the v2 export from the repository root, run `node bin/creditdiff.mjs audit --export-receipt skills/scraping-api-cost-audit/fixtures/sample-workload.jsonl`.
 
 ```sh
 creditdiff audit fixtures/sample-workload.jsonl --monthly-scale 1000 --concurrency 5 --json
@@ -24,18 +24,23 @@ For the equivalent stdio call, give `creditdiff_audit_workload` the entire file 
 }
 ```
 
-The export contains only this one-run aggregate. The 404 counts toward total requests but has no separate bucket. Monthly spend and latency were unavailable, so their zeros are placeholders.
+The local v2 export covers one run. The 404 lands in `httpOtherKnown`. All seven rows supplied credits, including zero for the 429. Monthly spend and latency were unavailable and remain null. Exclude the entire legacy v1 export from measured aggregates.
 
 ```json
 {
-  "schema": "creditdiff.telemetry.v1",
+  "schema": "creditdiff.telemetry.v2",
   "pricingSnapshot": "2026-12-22",
   "provider": "firecrawl",
   "mode": "static",
-  "counts": {"totalRequests":7,"pdfRequests":1,"http200":5,"http403":0,"http429":1,"http5xx":0},
+  "counts": {
+    "totalRequests":7, "pdfRequests":1, "statusKnownRows":7, "statusUnknownRows":0,
+    "http2xx":5, "http403":0, "http429":1, "http5xx":0, "httpOtherKnown":1
+  },
   "reportedActualCredits": 17,
-  "reportedMonthlyUsd": 0,
-  "p50LatencyMs": 0
+  "reportedMonthlyUsd": null,
+  "p50LatencyMs": null,
+  "creditCoverage": {"observedRows":7, "missingRows":0, "state":"complete"},
+  "measurementProvenance": {"reportedMonthlyUsd":"unknown", "p50LatencyMs":"unknown"}
 }
 ```
 

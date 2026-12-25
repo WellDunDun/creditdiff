@@ -21,7 +21,7 @@ creditdiff audit fixtures/sample-workload.jsonl --monthly-scale 1000 --concurren
 creditdiff audit --export-receipt fixtures/sample-workload.jsonl
 ```
 
-The first command includes row details. Keep it private. The second emits a scrubbed aggregate for one run. See the [worked audit](examples/worked-audit.md) for the expected output.
+The first command includes row details. Keep it private. The second emits a scrubbed aggregate for one run. Check its schema. Published npm `0.1.2` emits legacy `creditdiff.telemetry.v1`, which cannot distinguish missing measurements from zero. Exclude all v1 receipts from measured aggregates. The local checkout emits `creditdiff.telemetry.v2` under the same package version. In v2, null means unknown and zero is observed. Use only observed rows for credit ratios. Assumed HTTP successes stay unknown. See the [worked audit](examples/worked-audit.md) for the expected output.
 
 For local stdio, start `creditdiff mcp`. From the repository root, `node bin/creditdiff.mjs mcp` runs without installation. Only with approval for package resolution, use `npx -y creditdiff@0.1.2 mcp`. The initial fetch and later npx checks may contact npm. The installed CLI and MCP tools execute offline.
 
@@ -49,7 +49,7 @@ Lead with one action. Give monthly cost, the comparable alternative, the assumpt
 
 Only if requested, use `creditdiff_format_decision_receipt` to format `decision.receipt.v1` locally. Follow its input schema and use 1–4 distinct allowed reasons. Keep `actorSource` (`human`, `agent`, `human-assisted` or `unknown`) separate from `decisionStage`.
 
-- Use `agent_recommendation` for advice. Reserve `human_confirmed_selection` and `human_confirmed_stay_put` for a person's confirmed choice. Use `stay_current` for staying put.
+- Use `agent_recommendation` only for agent or human-assisted advice without abstention. A human or human-assisted source must confirm a specific provider for `human_confirmed_selection`. For a confirmed decision to stay, use `human_confirmed_stay_put` with `stay_current`.
 - For abstention use `abstained` for both stage and selection. Set `hadNonZeroSavings` to null when unknown. Use `unknown` for missing categories where the schema permits it.
 - Keep `adoptionExplicitlyReported` false unless a human explicitly reports adoption of a concrete option. Only then use `reported_adoption` with a human or human-assisted source. Never infer purchase or adoption from a recommendation, selection or click.
 

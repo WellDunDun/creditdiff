@@ -7,35 +7,152 @@ function bounded(value) {
   return value
 }
 
-// Count one actual input run. Never project monthly repetitions or assumed 200s.
-export function buildTelemetryReceipt(report, { reportedMonthlyUsd = 0, p50LatencyMs = 0 } = {}) {
+const v1 = 'creditdiff.telemetry.v1'
+const v2 = 'creditdiff.telemetry.v2'
+const modes = ['static', 'js', 'antibot', 'stealth']
+const statusBuckets = ['http2xx', 'http403', 'http429', 'http5xx', 'httpOtherKnown']
+const countKeys = ['totalRequests', 'pdfRequests', 'statusKnownRows', 'statusUnknownRows', ...statusBuckets]
+const measurements = ['reportedMonthlyUsd', 'p50LatencyMs']
+const baseKeys = ['schema', 'pricingSnapshot', 'provider', 'mode', 'counts', 'reportedActualCredits', ...measurements]
+const zeros = keys => Object.fromEntries(keys.map(key => [key, 0]))
+const coverageState = (observed, missing) => observed === 0 ? 'none' : missing === 0 ? 'complete' : 'partial'
+const provenance = value => value === null ? 'unknown' : 'observed'
+
+function statusBucket(status) {
+  if (!Number.isInteger(status) || status < 100 || status > 599) throw RangeError('Invalid HTTP status')
+  if (status >= 200 && status < 300) return 'http2xx'
+  if (status === 403) return 'http403'
+  if (status === 429) return 'http429'
+  return status >= 500 ? 'http5xx' : 'httpOtherKnown'
+}
+
+// One input run. Neither modeled charges nor assumed HTTP 200s are observations.
+export function buildTelemetryReceipt(report, { reportedMonthlyUsd = null, p50LatencyMs = null } = {}) {
   if (!Array.isArray(report.details) || !report.details.length) throw RangeError('Invalid receipt rows')
-  const modes = new Map([['static', 0], ['js', 0], ['antibot', 0], ['stealth', 0]])
-  const counts = { totalRequests: report.details.length, pdfRequests: 0, http200: 0, http403: 0, http429: 0, http5xx: 0 }
-  let reportedActualCredits = 0
+  const frequencies = zeros(modes)
+  const counts = zeros(countKeys)
+  counts.totalRequests = report.details.length
+  let observedRows = 0
+  let credits = 0
   for (const row of report.details) {
-    if (!modes.has(row.mode)) throw RangeError('Invalid receipt mode')
-    modes.set(row.mode, modes.get(row.mode) + 1)
+    if (!modes.includes(row.mode)) throw RangeError('Invalid receipt mode')
+    frequencies[row.mode]++
     if (row.pdfPages > 0) counts.pdfRequests++
-    if (row.actualCredits !== undefined) reportedActualCredits += bounded(row.actualCredits)
-    if (!row.statusSupplied) continue
-    if (row.status === 200) counts.http200++
-    if (row.status === 403) counts.http403++
-    if (row.status === 429) counts.http429++
-    if (row.status >= 500 && row.status <= 599) counts.http5xx++
+    if (row.actualCredits !== undefined) {
+      observedRows++
+      credits += bounded(row.actualCredits)
+    }
+    if (row.statusSupplied === true) {
+      counts.statusKnownRows++
+      counts[statusBucket(row.status)]++
+    } else {
+      counts.statusUnknownRows++
+    }
   }
-  // Stable ordering breaks ties independently of the order of private input rows.
-  const [[mode]] = [...modes].sort((a, b) => b[1] - a[1])
-  return {
-    schema: 'creditdiff.telemetry.v1',
-    pricingSnapshot: PRICING.verified,
-    provider: 'firecrawl',
-    mode,
-    counts,
-    reportedActualCredits: bounded(reportedActualCredits),
-    reportedMonthlyUsd: bounded(reportedMonthlyUsd),
-    p50LatencyMs: bounded(p50LatencyMs),
+  const missingRows = counts.totalRequests - observedRows
+  // Break ties in fixed mode order, independently of private input ordering.
+  const mode = modes.reduce((best, key) => frequencies[key] > frequencies[best] ? key : best)
+  return parseTelemetryReceipt({
+    schema: v2, pricingSnapshot: PRICING.verified, provider: 'firecrawl', mode, counts,
+    creditCoverage: { observedRows, missingRows, state: coverageState(observedRows, missingRows) },
+    reportedActualCredits: observedRows ? credits : null,
+    reportedMonthlyUsd, p50LatencyMs,
+    measurementProvenance: {
+      reportedMonthlyUsd: provenance(reportedMonthlyUsd),
+      p50LatencyMs: provenance(p50LatencyMs),
+    },
+  })
+}
+
+function invalidTelemetry() {
+  throw RangeError('Invalid telemetry receipt')
+}
+
+// Only copy named JSON fields, including at nested object boundaries.
+function closed(input, keys) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) ||
+      Object.keys(input).length !== keys.length || keys.some(key => !Object.hasOwn(input, key))) invalidTelemetry()
+  return Object.fromEntries(keys.map(key => [key, input[key]]))
+}
+
+export function parseTelemetryReceipt(input) {
+  const legacy = input?.schema === v1
+  const receipt = closed(input, legacy ? baseKeys : [...baseKeys, 'creditCoverage', 'measurementProvenance'])
+  if (![v1, v2].includes(receipt.schema) || receipt.provider !== 'firecrawl' ||
+      receipt.pricingSnapshot !== PRICING.verified || !modes.includes(receipt.mode)) invalidTelemetry()
+
+  const buckets = legacy ? ['http200', 'http403', 'http429', 'http5xx'] : statusBuckets
+  const counts = closed(receipt.counts, legacy ? ['totalRequests', 'pdfRequests', ...buckets] : countKeys)
+  receipt.counts = counts
+  for (const value of Object.values(counts)) bounded(value)
+  const { totalRequests, pdfRequests, statusKnownRows, statusUnknownRows } = counts
+  if (!totalRequests || pdfRequests > totalRequests) invalidTelemetry()
+  const bucketSum = buckets.reduce((sum, key) => sum + counts[key], 0)
+  if (legacy) {
+    // v1 has no coverage data. Even positive legacy measurements stay quarantined.
+    if (bucketSum > totalRequests) invalidTelemetry()
+    for (const key of ['reportedActualCredits', ...measurements]) bounded(receipt[key])
+    return receipt
   }
+
+  if (bucketSum !== statusKnownRows || statusKnownRows + statusUnknownRows !== totalRequests) invalidTelemetry()
+  receipt.creditCoverage = closed(receipt.creditCoverage, ['observedRows', 'missingRows', 'state'])
+  const { observedRows, missingRows, state } = receipt.creditCoverage
+  if (bounded(observedRows) + bounded(missingRows) !== totalRequests ||
+      state !== coverageState(observedRows, missingRows) ||
+      (receipt.reportedActualCredits === null) !== (observedRows === 0)) invalidTelemetry()
+  if (observedRows) bounded(receipt.reportedActualCredits)
+
+  receipt.measurementProvenance = closed(receipt.measurementProvenance, measurements)
+  for (const key of measurements) {
+    if (receipt[key] !== null) bounded(receipt[key])
+    if (receipt.measurementProvenance[key] !== provenance(receipt[key])) invalidTelemetry()
+  }
+  return receipt
+}
+
+function emptyMeasurement() {
+  return { observedCount: 0, unknownCount: 0, zeroCount: 0, total: null }
+}
+
+function accumulate(summary, value) {
+  if (value === null) {
+    summary.unknownCount++
+    return
+  }
+  summary.observedCount++
+  if (value === 0) summary.zeroCount++
+  summary.total = bounded((summary.total ?? 0) + value)
+}
+
+export function aggregateTelemetryReceipts(receipts) {
+  if (!Array.isArray(receipts)) invalidTelemetry()
+  const credits = Object.fromEntries(['none', 'partial', 'complete'].map(state => [
+    state, { ...emptyMeasurement(), observedRows: 0, missingRows: 0, creditsPerObservedRow: null },
+  ]))
+  const result = {
+    v2Count: 0, legacyV1ExcludedCount: 0, counts: zeros(countKeys), credits,
+    reportedMonthlyUsd: emptyMeasurement(), p50LatencyMs: emptyMeasurement(),
+  }
+  for (const input of receipts) {
+    const receipt = parseTelemetryReceipt(input)
+    if (receipt.schema === v1) {
+      result.legacyV1ExcludedCount++
+      continue
+    }
+    result.v2Count++
+    for (const key of countKeys) result.counts[key] = bounded(result.counts[key] + receipt.counts[key])
+    for (const key of measurements) accumulate(result[key], receipt[key])
+    const { state, observedRows, missingRows } = receipt.creditCoverage
+    const group = credits[state]
+    accumulate(group, receipt.reportedActualCredits)
+    group.observedRows += observedRows
+    group.missingRows += missingRows
+  }
+  for (const group of Object.values(credits)) {
+    if (group.observedRows) group.creditsPerObservedRow = group.total / group.observedRows
+  }
+  return result
 }
 
 const options = ['firecrawl', 'context-dev', 'bright-data', 'scraperapi', 'scrapingbee',
@@ -66,7 +183,7 @@ export const decisionSchema = {
   additionalProperties: false,
 }
 
-export function formatDecisionReceipt(input) {
+export function parseDecisionReceipt(input) {
   const invalid = () => { throw RangeError('Invalid decision receipt') }
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       Object.keys(input).some(key => !Object.hasOwn(decisionProperties, key)) ||
@@ -95,12 +212,35 @@ export function formatDecisionReceipt(input) {
   const human = actorSource === 'human' || actorSource === 'human-assisted'
   if (adoptionExplicitlyReported !== (decisionStage === 'reported_adoption')) invalid()
   if (adoptionExplicitlyReported && (!human || ['unknown', 'abstained'].includes(selectedOption))) invalid()
-  if (decisionStage === 'human_confirmed_selection' && !human) invalid()
+  if (decisionStage === 'human_confirmed_selection' &&
+      (!human || ['unknown', 'abstained', 'stay_current'].includes(selectedOption))) invalid()
+  if (decisionStage === 'agent_recommendation' &&
+      (!['agent', 'human-assisted'].includes(actorSource) || selectedOption === 'abstained')) invalid()
   if (decisionStage === 'human_confirmed_stay_put' && (!human || selectedOption !== 'stay_current')) invalid()
   if (decisionStage === 'abstained' && selectedOption !== 'abstained') invalid()
 
+  return receipt
+}
+
+export function aggregateDecisionReceipts(receipts) {
+  if (!Array.isArray(receipts)) throw RangeError('Invalid decision receipts')
+  const byDecisionStage = zeros(decisionProperties.decisionStage.enum)
+  const byActorSource = zeros(decisionProperties.actorSource.enum)
+  for (const input of receipts) {
+    const { actorSource, decisionStage } = parseDecisionReceipt(input)
+    byDecisionStage[decisionStage]++
+    byActorSource[actorSource]++
+  }
   return {
-    receipt,
+    byDecisionStage, byActorSource,
+    confirmedSelections: byDecisionStage.human_confirmed_selection,
+    reportedAdoptions: byDecisionStage.reported_adoption,
+  }
+}
+
+export function formatDecisionReceipt(input) {
+  return {
+    receipt: parseDecisionReceipt(input),
     githubIssueUrl,
     instructions: 'Review the receipt and get human approval before pasting only the receipt JSON into a public GitHub issue. Nothing was sent.',
   }

@@ -107,7 +107,7 @@ test('clean offline package replays the skill through CLI and stdio with identic
   assert.doesNotMatch(JSON.stringify(telemetry), /catalog|https?:|jsonl|[?&#]/)
   assert.equal(telemetry.counts.totalRequests, rows.length)
   assert.equal(telemetry.reportedActualCredits, audit.summary.observed)
-  assert.equal(telemetry.counts.http200 * audit.monthlyScale, audit.successes)
+  assert.equal(telemetry.counts.http2xx * audit.monthlyScale, audit.successes)
   assert.equal(audit.statusProvenance.networkFetched, false)
   assert.deepEqual(audit.statusProvenance.inputRows, { total: 7, supplied: 7, assumed: 0 })
   assert.equal(audit.pricingScope.rateSnapshotDate, telemetry.pricingSnapshot)

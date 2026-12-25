@@ -7,14 +7,16 @@ body:
       value: |
         Issues and your GitHub profile are public. Anonymity is not guaranteed.
         Self-reports are unverified and kept separate from lab benchmarks and cost rankings.
+        Use the schema printed in your receipt. All legacy v1 telemetry stays outside measured aggregates.
         Never include raw logs, URLs, domains, filenames, invoices, identifiers or secrets.
   - type: dropdown
     id: schema
     attributes:
       label: Receipt schema
       options:
-        - creditdiff.telemetry.v1
+        - creditdiff.telemetry.v2
         - decision.receipt.v1
+        - creditdiff.telemetry.v1 (legacy — excluded from measured zero aggregates)
     validations:
       required: true
   - type: textarea
