@@ -18,7 +18,7 @@ Both receipt types stay local. After human review and approval, optionally paste
 
 ## Local MCP server for coding agents
 
-`creditdiff` includes a zero-dependency local MCP server over stdio. Register it directly with `npx`:
+`creditdiff` includes a zero-dependency local MCP server over stdio (also listed on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/WellDunDun/creditdiff)). Register it directly with `npx`:
 
 **Claude Code**
 
