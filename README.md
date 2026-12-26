@@ -16,7 +16,13 @@ npx creditdiff diff --sample --monthly-scale 300 --from 2026-10 --to 2026-12
 
 V2 reports known and unknown HTTP status counts. Assumed successes stay unknown. `creditCoverage` shows how many rows supplied actual Firecrawl credits. A partial sum covers only those rows. Missing measurements are `null`, including monthly USD and latency in CLI exports. An explicit zero is observed.
 
-Both receipt types stay local. After human review and approval, optionally paste only the receipt into a [public GitHub issue](https://github.com/WellDunDun/creditdiff/issues/new?template=community-benchmark-receipt.yml). Your account is visible and anonymity is not guaranteed. Self-reports stay separate from lab results and never affect rankings.
+The CLI keeps both receipt types local. After human review and approval, optionally paste only the receipt into a [public GitHub issue](https://github.com/WellDunDun/creditdiff/issues/new?template=community-benchmark-receipt.yml). Your account is visible and anonymity is not guaranteed. Self-reports stay separate from lab results and never affect rankings.
+
+## Remote MCP for public examples
+
+CreditDiff 0.1.4 supports zero-install, stateless Streamable HTTP at `https://creditdiff.com/mcp`. Remote inputs reach CreditDiff. Use synthetic or sanitized workloads only. For private logs, use local `npx -y creditdiff mcp` or the installed CLI. Keep secrets out of agent prompts.
+
+The [server card](https://creditdiff.com/.well-known/mcp/server-card.json) lists the five local tools plus remote benchmark lookup and an optional receipt submission tool. Remote usage counts are grouped by tool and day. Submission stores the reviewed receipt as an unverified self-report only after explicit approval. The local server has no submission tool.
 
 ## Local MCP server for coding agents
 

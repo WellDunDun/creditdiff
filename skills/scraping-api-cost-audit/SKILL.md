@@ -12,9 +12,13 @@ Identify the current provider and plan, monthly volume, peak concurrency and wha
 
 Keep real inputs local. Use sanitized JSONL with one row per attempt, including retries. Replace private hosts and paths with synthetic equivalents, remove credentials and query strings, and set mode and extraction flags explicitly so sanitizing preserves billing behavior. Preserve known statuses and Firecrawl `actualCredits` only where reported. Never fetch the targets. An agent host may send tool arguments remotely, so prefer local CLI execution for sensitive inputs.
 
+## Choose where to run
+
+For zero-install, stateless queries use Streamable HTTP at `https://creditdiff.com/mcp` only with public synthetic or sanitized data. Remote inputs reach CreditDiff and calls are counted by tool and day. Keep private logs on local stdio with `npx -y creditdiff mcp` or the installed CLI. Never switch a private audit to the remote endpoint. This workflow never submits receipts automatically.
+
 ## Run offline
 
-Use CreditDiff 0.1.3 on Node 22.12+ with an existing installation. From this skill's directory, try the [synthetic workload](fixtures/sample-workload.jsonl).
+Use CreditDiff 0.1.4 on Node 22.12+ with an existing installation. From this skill's directory, try the [synthetic workload](fixtures/sample-workload.jsonl).
 
 ```sh
 creditdiff audit fixtures/sample-workload.jsonl --monthly-scale 1000 --concurrency 5 --json
@@ -23,7 +27,7 @@ creditdiff audit --export-receipt fixtures/sample-workload.jsonl
 
 The first command includes row details. Keep it private. The second emits a scrubbed `creditdiff.telemetry.v2` aggregate for one run (legacy `0.1.2` emitted `creditdiff.telemetry.v1`, which cannot distinguish missing measurements from zero — exclude all v1 receipts from measured aggregates). In v2, null means unknown and zero is observed. Use only observed rows for credit ratios. Assumed HTTP successes stay unknown. See the [worked audit](examples/worked-audit.md) for the expected output.
 
-For local stdio, start `creditdiff mcp`. From the repository root, `node bin/creditdiff.mjs mcp` runs without installation. Only with approval for package resolution, use `npx -y creditdiff@0.1.3 mcp`. The initial fetch and later npx checks may contact npm. The installed CLI and MCP tools execute offline.
+For local stdio, start `creditdiff mcp`. From the repository root, `node bin/creditdiff.mjs mcp` runs without installation. Only with approval for package resolution, use `npx -y creditdiff@0.1.4 mcp`. The initial fetch and later npx checks may contact npm. The installed CLI and MCP tools execute offline.
 
 - Use `creditdiff_audit_workload` for mixed inputs. Pass sanitized text in `workload`, whole-run repetitions in `runsPerMonth`, and peak `concurrency`. Count each recorded retry once.
 - Use `creditdiff_compare_costs` for a single mode with successful monthly `pages`, `retryFactor` (attempts per success) and `concurrency`. Vary the uncertain inputs to check for plan changes.

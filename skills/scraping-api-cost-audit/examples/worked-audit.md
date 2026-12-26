@@ -2,14 +2,16 @@
 
 A synthetic Firecrawl customer requires PDF parsing and JSON extraction. They would spend $60 switching and require payback within 12 months. The [seven attempts](../fixtures/sample-workload.jsonl) include one 429 followed by a successful retry, a retired page returning 404, an eight-page PDF and a JSON extraction.
 
-## Replay with CreditDiff 0.1.3
+## Replay with CreditDiff 0.1.4
 
-Run from the skill directory with the installed CreditDiff 0.1.3 CLI (or `node bin/creditdiff.mjs audit --export-receipt skills/scraping-api-cost-audit/fixtures/sample-workload.jsonl` from the repository root). Legacy `0.1.2` exported `creditdiff.telemetry.v1`.
+Run from the skill directory with the installed CreditDiff 0.1.4 CLI (or `node bin/creditdiff.mjs audit --export-receipt skills/scraping-api-cost-audit/fixtures/sample-workload.jsonl` from the repository root). Legacy `0.1.2` exported `creditdiff.telemetry.v1`.
 
 ```sh
 creditdiff audit fixtures/sample-workload.jsonl --monthly-scale 1000 --concurrency 5 --json
 creditdiff audit --export-receipt fixtures/sample-workload.jsonl
 ```
+
+This synthetic example also works as a zero-install, stateless query at `https://creditdiff.com/mcp`. Remote inputs reach CreditDiff. For private logs use local `npx -y creditdiff mcp` or the installed CLI. Package resolution can contact npm.
 
 For the equivalent stdio call, give `creditdiff_audit_workload` the entire file text as `workload`, with `runsPerMonth` set to 1000 and `concurrency` to 5. The CLI report and MCP structured result agree on these fields.
 
